@@ -22,7 +22,10 @@ const navItems = [
 export default function Sidebar() {
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-zinc-800 bg-zinc-900/50 p-4">
-      <Link to="/" className="mb-6 px-2 text-lg font-bold text-violet-400">
+      <Link
+        to="/"
+        className="mb-6 px-2 text-lg font-bold text-violet-400 focus-visible:outline-2 focus-visible:outline-violet-400 rounded"
+      >
         Animeku
       </Link>
 
@@ -47,7 +50,7 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="mt-auto px-2 text-xs font-medium text-zinc-500">
+      <div className="mt-auto px-2 text-xs font-medium text-zinc-400">
         0.1.0
       </div>
     </aside>

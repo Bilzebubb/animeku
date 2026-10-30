@@ -1,15 +1,17 @@
 import { Route, Routes } from "react-router";
 import AppLayout from "./components/layout/AppLayout";
 import PagePlaceholder from "./pages/PagePlaceholder";
+import DiscoverPage from "./pages/DiscoverPage";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<PagePlaceholder title="Home" />} />
+        <Route path="discover" element={<DiscoverPage />} />
         <Route
-          path="discover"
-          element={<PagePlaceholder title="Discover Anime" />}
+          path="anime/:animeId"
+          element={<PagePlaceholder title="Detail Anime" />}
         />
         <Route
           path="schedule"
