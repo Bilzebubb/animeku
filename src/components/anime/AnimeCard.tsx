@@ -37,8 +37,12 @@ export default function AnimeCard({ anime }: { anime: AnimeSummary }) {
       <h3 className="mt-2 line-clamp-2 text-sm font-medium text-zinc-100 group-hover:text-violet-300">
         {anime.title}
       </h3>
-      {anime.releaseDay && (
-        <p className="text-xs text-zinc-400">{anime.releaseDay}</p>
+      {(anime.releaseDay || anime.latestReleaseDate) && (
+        <p className="mt-1 text-xs text-zinc-400">
+          {[anime.releaseDay, anime.latestReleaseDate]
+            .filter(Boolean)
+            .join(" • ")}
+        </p>
       )}
     </Link>
   );

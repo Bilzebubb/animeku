@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import AnimeCard from "../components/anime/AnimeCard";
 import { useOngoingAnime } from "../features/anime/useOngoingAnime";
@@ -23,6 +23,13 @@ export default function DiscoverPage() {
   const [page, setPage] = useState(1);
   const { data, isPending, isError, error, refetch, isFetching } =
     useOngoingAnime(page);
+
+  useEffect(() => {
+    const mainElement = document.querySelector("main");
+    if (mainElement) {
+      mainElement.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [page]);
 
   return (
     <div>
