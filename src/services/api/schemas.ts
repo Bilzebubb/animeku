@@ -7,7 +7,3 @@ export interface AnimeListItemDto {
   releaseDay?: string;
   otakudesuUrl?: string;
 }
-
-export interface AnimeListDto {
-  animeList?: AnimeListItemDto[];
-}

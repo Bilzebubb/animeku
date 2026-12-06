@@ -1,9 +1,29 @@
-import type { AnimeSummary } from "../../types/anime";
-import { apiGet, type Pagination } from "./client";
+import type {
+  AnimeDetail,
+  AnimeSummary,
+  EpisodeDetail,
+  ScheduleDay,
+  StreamServer,
+} from "../../types/anime";
+import { ApiError, fetchDocument, postForm, type Pagination } from "./client";
 import { mapAnimeList } from "./mappers";
-import type { AnimeListDto } from "./schemas";
-
-const SOURCE = "otakudesu";
+import {
+  OTAKUDESU_AJAX_URL,
+  OTAKUDESU_BASE_URL,
+  animePath,
+  episodePath,
+  ongoingPath,
+  parseAjaxActions,
+  parseAnimeCards,
+  parseAnimeDetail,
+  parseEpisodeDetail,
+  parseHome,
+  parsePagination,
+  parseSchedule,
+  parseSearchResults,
+  searchPath,
+  parseStreamUrl,
+} from "./otakudesu";
 
 export interface PagedResult<T> {
   items: T[];
@@ -14,13 +34,88 @@ export async function getOngoingAnime(
   page = 1,
   signal?: AbortSignal,
 ): Promise<PagedResult<AnimeSummary>> {
-  const response = await apiGet<AnimeListDto>(
-    `/${SOURCE}/ongoing?page=${page}`,
-    { signal },
+  const doc = await fetchDocument(
+    `${OTAKUDESU_BASE_URL}${ongoingPath(page)}`,
+    signal,
   );
 
   return {
-    items: mapAnimeList(response.data?.animeList),
-    pagination: response.pagination ?? null,
+    items: mapAnimeList(parseAnimeCards(doc.querySelector(".venz"))),
+    pagination: parsePagination(doc, page),
   };
+}
+
+export async function getAnimeDetail(
+  animeId: string,
+  signal?: AbortSignal,
+): Promise<AnimeDetail> {
+  const doc = await fetchDocument(`${OTAKUDESU_BASE_URL}${animePath(animeId)}`, signal);
+  const detail = parseAnimeDetail(doc, animeId);
+  if (!detail.title) throw new ApiError("Anime tidak ditemukan.", 404);
+  return detail;
+}
+
+export async function getEpisodeDetail(
+  episodeId: string,
+  signal?: AbortSignal,
+): Promise<EpisodeDetail> {
+  const referer = `${OTAKUDESU_BASE_URL}${episodePath(episodeId)}`;
+  const doc = await fetchDocument(referer, signal);
+  const { serverAction, nonceAction } = parseAjaxActions(doc);
+
+  // Tanpa nonce, daftar server tidak bisa dipakai; pemutar default tetap bisa diputar.
+  let nonce = "";
+  if (nonceAction) {
+    try {
+      const result = await postForm<{ data?: string }>(
+        OTAKUDESU_AJAX_URL,
+        { action: nonceAction },
+        referer,
+        signal,
+      );
+      nonce = result.data ?? "";
+    } catch (error) {
+      if (signal?.aborted) throw error;
+    }
+  }
+
+  const detail = parseEpisodeDetail(doc, episodeId, nonce, serverAction);
+  if (!detail.title) throw new ApiError("Episode tidak ditemukan.", 404);
+  return nonce ? detail : { ...detail, servers: [] };
+}
+
+export async function getStreamUrl(
+  server: StreamServer,
+  signal?: AbortSignal,
+): Promise<string> {
+  const { referer, ...body } = JSON.parse(server.token) as Record<string, string>;
+  const result = await postForm<{ data?: string }>(
+    OTAKUDESU_AJAX_URL,
+    Object.fromEntries(Object.entries(body).map(([key, value]) => [key, String(value)])),
+    referer,
+    signal,
+  );
+  const url = parseStreamUrl(result.data);
+  if (!url) throw new ApiError("Server ini tidak menyediakan pemutar. Coba server lain.");
+  return url;
+}
+
+export async function getHome(
+  signal?: AbortSignal,
+): Promise<{ ongoing: AnimeSummary[]; completed: AnimeSummary[] }> {
+  const { ongoing, completed } = parseHome(await fetchDocument(`${OTAKUDESU_BASE_URL}/`, signal));
+  if (ongoing.length === 0 && completed.length === 0)
+    throw new ApiError("Beranda sumber anime tidak bisa dibaca.");
+  return { ongoing: mapAnimeList(ongoing), completed: mapAnimeList(completed) };
+}
+
+export async function getSchedule(signal?: AbortSignal): Promise<ScheduleDay[]> {
+  const days = parseSchedule(await fetchDocument(`${OTAKUDESU_BASE_URL}/jadwal-rilis/`, signal));
+  if (days.length === 0) throw new ApiError("Jadwal rilis tidak bisa dibaca.");
+  return days;
+}
+
+export async function searchAnime(query: string, signal?: AbortSignal): Promise<AnimeSummary[]> {
+  const doc = await fetchDocument(`${OTAKUDESU_BASE_URL}${searchPath(query)}`, signal);
+  return mapAnimeList(parseSearchResults(doc));
 }

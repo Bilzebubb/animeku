@@ -1,4 +1,4 @@
-export const DEFAULT_BASE_URL = "http://localhost:3001";
+import { fetch } from "@tauri-apps/plugin-http";
 
 export interface Pagination {
   currentPage: number;
@@ -7,14 +7,6 @@ export interface Pagination {
   nextPage: number | null;
   hasNextPage: boolean;
   totalPages: number;
-}
-
-export interface ApiEnvelope<T> {
-  statusCode: number;
-  statusMessage: string;
-  message: string;
-  data: T;
-  pagination?: Pagination | null;
 }
 
 export class ApiError extends Error {
@@ -27,33 +19,66 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet<T>(
-  path: string,
-  options: { baseUrl?: string; signal?: AbortSignal } = {},
-): Promise<ApiEnvelope<T>> {
-  const baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
+const USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
 
+// Request lewat plugin HTTP Tauri (Rust), jadi tidak kena CORS. Setiap domain sumber harus diizinkan di src-tauri/capabilities/default.json.
+async function send(url: string, init: RequestInit): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(`${baseUrl}${path}`, { signal: options.signal });
+    response = await fetch(url, {
+      ...init,
+      headers: { "User-Agent": USER_AGENT, ...init.headers },
+    });
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError")
-      throw error;
+    if (init.signal?.aborted) throw error;
     throw new ApiError(
-      "Tidak dapat terhubung ke API. Pastikan server berjalan.",
+      "Tidak dapat terhubung ke sumber anime. Periksa koneksi internet.",
     );
   }
 
   if (!response.ok) {
     throw new ApiError(
-      `API mengembalikan error (${response.status}).`,
+      `Sumber anime mengembalikan error (${response.status}).`,
       response.status,
     );
   }
 
+  return response;
+}
+
+export async function fetchDocument(
+  url: string,
+  signal?: AbortSignal,
+): Promise<Document> {
+  const response = await send(url, { signal });
+  const html = await response.text();
+  if (!html.trim()) throw new ApiError("Sumber anime mengembalikan halaman kosong.");
+
+  return new DOMParser().parseFromString(html, "text/html");
+}
+
+// POST form ala admin-ajax WordPress; Origin dan Referer wajib dikirim agar sumber menerima request.
+export async function postForm<T>(
+  url: string,
+  body: Record<string, string>,
+  referer: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  const response = await send(url, {
+    method: "POST",
+    body: new URLSearchParams(body).toString(),
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+      Origin: new URL(url).origin,
+      Referer: referer,
+    },
+    signal,
+  });
+
   try {
-    return (await response.json()) as ApiEnvelope<T>;
+    return (await response.json()) as T;
   } catch {
-    throw new ApiError("Respons API bukan JSON yang valid.");
+    throw new ApiError("Respons sumber anime bukan JSON yang valid.");
   }
 }

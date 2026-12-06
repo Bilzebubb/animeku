@@ -6,11 +6,13 @@ import {
   History,
   Home,
   Info,
+  Search,
   Settings,
 } from "lucide-react";
 
-const navItems = [
+export const navItems = [
   { to: "/", label: "Home", icon: Home, end: true },
+  { to: "/search", label: "Search", icon: Search },
   { to: "/discover", label: "Discover Anime", icon: Compass },
   { to: "/schedule", label: "Release Schedule", icon: CalendarDays },
   { to: "/history", label: "Watch History", icon: History },
@@ -21,7 +23,7 @@ const navItems = [
 
 export default function Sidebar() {
   return (
-    <aside className="flex w-60 shrink-0 flex-col border-r border-zinc-800 bg-zinc-900/50 p-4">
+    <aside className="hidden w-60 shrink-0 flex-col border-r border-zinc-800 bg-zinc-900/50 p-4 md:flex">
       <Link
         to="/"
         className="mb-6 px-2 text-lg font-bold text-violet-400 focus-visible:outline-2 focus-visible:outline-violet-400 rounded"

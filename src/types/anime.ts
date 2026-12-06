@@ -6,3 +6,49 @@ export interface AnimeSummary {
   releaseDay: string | null;
   latestReleaseDate: string | null;
 }
+
+export interface EpisodeLink {
+  id: string;
+  title: string;
+}
+
+export interface AnimeDetail {
+  id: string;
+  title: string;
+  japaneseTitle: string | null;
+  posterUrl: string | null;
+  score: string | null;
+  type: string | null;
+  status: string | null;
+  totalEpisodes: string | null;
+  duration: string | null;
+  aired: string | null;
+  studios: string | null;
+  genres: string[];
+  synopsis: string[];
+  // Urutan dari sumber: episode terbaru di atas.
+  episodes: EpisodeLink[];
+}
+
+export interface StreamServer {
+  name: string;
+  quality: string;
+  // Data yang dikirim ke sumber untuk mendapatkan URL pemutar.
+  token: string;
+}
+
+export interface EpisodeDetail {
+  id: string;
+  title: string;
+  animeId: string | null;
+  defaultStreamUrl: string | null;
+  prevEpisodeId: string | null;
+  nextEpisodeId: string | null;
+  servers: StreamServer[];
+}
+
+export interface ScheduleDay {
+  // Nama hari dari sumber ("Senin" … "Minggu", kadang "Random").
+  day: string;
+  anime: { id: string; title: string }[];
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import AnimeCard from "../components/anime/AnimeCard";
+import ErrorState from "../components/common/ErrorState";
 import { useOngoingAnime } from "../features/anime/useOngoingAnime";
 
 const gridClass =
@@ -39,18 +40,7 @@ export default function DiscoverPage() {
       {isPending && <GridSkeleton />}
 
       {isError && (
-        <div
-          role="alert"
-          className="mt-6 rounded-xl border border-red-900 bg-red-950/40 p-4"
-        >
-          <p className="text-sm text-red-200">{error.message}</p>
-          <button
-            onClick={() => refetch()}
-            className="mt-3 rounded-lg bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-violet-400"
-          >
-            Coba lagi
-          </button>
-        </div>
+        <ErrorState message={error.message} onRetry={() => refetch()} />
       )}
 
       {data && data.items.length === 0 && (
