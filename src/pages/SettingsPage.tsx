@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { exportBackup, importBackup } from "../features/library/backup";
-import { useLibrary } from "../features/library/store";
+import { setPreferredQuality, useLibrary } from "../features/library/store";
+
+const QUALITIES = [
+  { value: null, label: "Otomatis (tertinggi)" },
+  { value: 720, label: "720p" },
+  { value: 480, label: "480p" },
+  { value: 360, label: "360p (hemat kuota)" },
+];
 
 type Status = { kind: "success" | "error"; message: string } | null;
 
@@ -9,7 +16,7 @@ const buttonClass =
   "inline-flex items-center gap-2 rounded-lg bg-zinc-800 px-4 py-2 text-sm font-medium hover:bg-zinc-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-violet-400";
 
 export default function SettingsPage() {
-  const { history, favorites } = useLibrary();
+  const { history, favorites, preferredQuality } = useLibrary();
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
 
@@ -33,12 +40,35 @@ export default function SettingsPage() {
     <div className="max-w-2xl">
       <h1 className="text-2xl font-semibold">Settings</h1>
 
+      <section className="mt-6 rounded-xl bg-zinc-900 p-5" aria-labelledby="quality-heading">
+        <h2 id="quality-heading" className="text-lg font-semibold">
+          Kualitas video
+        </h2>
+        <p className="mt-1 text-sm text-zinc-400">
+          Server dipilih otomatis dengan kualitas ini, atau yang terdekat di bawahnya kalau tidak tersedia.
+          Kamu tetap bisa ganti server di halaman tonton.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2" role="radiogroup" aria-labelledby="quality-heading">
+          {QUALITIES.map(({ value, label }) => (
+            <button
+              key={label}
+              role="radio"
+              aria-checked={preferredQuality === value}
+              onClick={() => setPreferredQuality(value)}
+              className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-violet-400 aria-checked:bg-violet-600 aria-checked:text-white"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="mt-6 rounded-xl bg-zinc-900 p-5" aria-labelledby="backup-heading">
         <h2 id="backup-heading" className="text-lg font-semibold">
           Backup data
         </h2>
         <p className="mt-1 text-sm text-zinc-400">
-          Animeku tidak memakai akun. Riwayat dan favorit hanya tersimpan di perangkat ini. Ekspor ke
+          WiBilzebub tidak memakai akun. Riwayat dan favorit hanya tersimpan di perangkat ini. Ekspor ke
           file untuk dipindahkan ke perangkat lain, lalu impor di sana.
         </p>
         <p className="mt-3 text-sm text-zinc-300">
@@ -51,7 +81,11 @@ export default function SettingsPage() {
             onClick={() =>
               run(async () => {
                 const path = await exportBackup();
-                return path && `Backup tersimpan di ${path}`;
+                if (!path) return null;
+                // Android memberi alamat content:// yang tidak bermakna bagi pengguna.
+                return path.startsWith("content://")
+                  ? "Backup tersimpan di folder yang kamu pilih."
+                  : `Backup tersimpan di ${path}`;
               })
             }
             className={buttonClass}

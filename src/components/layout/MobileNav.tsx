@@ -1,8 +1,8 @@
 import { Link, NavLink } from "react-router";
-import { Info, Settings } from "lucide-react";
-import { navItems } from "./Sidebar";
+import { Settings } from "lucide-react";
+import { navItems, UpdatesBadge } from "./Sidebar";
 
-// Di layar sempit sidebar disembunyikan: menu utama pindah ke bar bawah, Settings & About ke header.
+// Di layar sempit sidebar disembunyikan: menu utama pindah ke bar bawah, Settings ke header.
 const bottomItems = ["/", "/search", "/schedule", "/history", "/favorites"].map(
   (to) => navItems.find((item) => item.to === to)!,
 );
@@ -24,16 +24,11 @@ export function MobileHeader() {
         to="/"
         className="rounded text-lg font-bold text-violet-400 focus-visible:outline-2 focus-visible:outline-violet-400"
       >
-        Animeku
+        WiBilzebub
       </Link>
-      <div className="flex gap-1">
-        <NavLink to="/settings" aria-label="Settings" className={iconLinkClass}>
-          <Settings size={20} aria-hidden="true" />
-        </NavLink>
-        <NavLink to="/about" aria-label="About" className={iconLinkClass}>
-          <Info size={20} aria-hidden="true" />
-        </NavLink>
-      </div>
+      <NavLink to="/settings" aria-label="Settings" className={iconLinkClass}>
+        <Settings size={20} aria-hidden="true" />
+      </NavLink>
     </header>
   );
 }
@@ -56,7 +51,10 @@ export function MobileNav() {
             ].join(" ")
           }
         >
-          <Icon size={22} aria-hidden="true" />
+          <span className="relative">
+            <Icon size={22} aria-hidden="true" />
+            {to === "/favorites" && <UpdatesBadge className="absolute -right-2.5 -top-1.5" />}
+          </span>
           {shortLabels[to] ?? label}
         </NavLink>
       ))}

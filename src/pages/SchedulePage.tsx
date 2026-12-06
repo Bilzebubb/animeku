@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { Heart } from "lucide-react";
 import ErrorState from "../components/common/ErrorState";
@@ -13,16 +14,24 @@ export default function SchedulePage() {
   const { favorites } = useLibrary();
   const favoriteIds = new Set(favorites.map((f) => f.animeId));
   const today = DAYS[new Date().getDay()];
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   // Mulai dari hari ini; hari tanpa nama standar ("Random") di akhir.
   const order = (day: string) => {
     const index = DAYS.indexOf(normalize(day));
     return index === -1 ? 99 : (index - DAYS.indexOf(today) + 7) % 7;
   };
-  const days = [...(data ?? [])].sort((a, b) => order(a.day) - order(b.day));
+  const days = [...(data ?? [])]
+    .sort((a, b) => order(a.day) - order(b.day))
+    .map((day) => ({
+      ...day,
+      anime: favoritesOnly ? day.anime.filter((anime) => favoriteIds.has(anime.id)) : day.anime,
+    }));
+  const current = days.find((day) => day.day === selectedDay) ?? days[0];
 
   return (
-    <div>
+    <div className="max-w-3xl">
       <h1 className="text-2xl font-semibold">Release Schedule</h1>
       <p className="mt-1 text-sm text-zinc-400">
         Jadwal rilis episode baru tiap pekan. Ikon{" "}
@@ -30,62 +39,64 @@ export default function SchedulePage() {
         menandai favoritmu.
       </p>
 
-      {isPending && (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="h-48 animate-pulse rounded-xl bg-zinc-900" />
-          ))}
-        </div>
-      )}
+      {isPending && <div className="mt-6 h-64 animate-pulse rounded-xl bg-zinc-900" aria-hidden="true" />}
       {isError && <ErrorState message={error.message} onRetry={() => refetch()} />}
 
-      {data && (
-        <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {days.map((day) => {
-            const isToday = normalize(day.day) === today;
-            return (
-              <section
+      {current && (
+        <>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            {days.map((day) => (
+              <button
                 key={day.day}
-                aria-labelledby={`day-${day.day}`}
-                className={`rounded-xl p-4 ${
-                  isToday ? "bg-violet-500/10 ring-1 ring-violet-500/40" : "bg-zinc-900"
-                }`}
+                onClick={() => setSelectedDay(day.day)}
+                aria-pressed={day.day === current.day}
+                className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-violet-400 aria-pressed:bg-violet-600 aria-pressed:text-white"
               >
-                <h2 id={`day-${day.day}`} className="flex items-center gap-2 font-semibold">
-                  {day.day}
-                  {isToday && (
-                    <span className="rounded-md bg-violet-600 px-1.5 py-0.5 text-xs font-medium text-white">
-                      Hari ini
-                    </span>
-                  )}
-                  <span className="ml-auto text-xs font-normal text-zinc-500">
-                    {day.anime.length} anime
-                  </span>
-                </h2>
-                <ul className="mt-3 space-y-1">
-                  {day.anime.map((anime) => (
-                    <li key={anime.id}>
-                      <Link
-                        to={`/anime/${anime.id}`}
-                        className="flex items-center gap-2 rounded-md px-2 py-1 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-violet-400"
-                      >
-                        <span className="line-clamp-1">{anime.title}</span>
-                        {favoriteIds.has(anime.id) && (
-                          <Heart
-                            size={12}
-                            className="ml-auto shrink-0 text-rose-300"
-                            fill="currentColor"
-                            aria-label="Favorit"
-                          />
-                        )}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
+                {normalize(day.day) === today ? `Hari ini (${day.day})` : day.day}
+                <span className="ml-1.5 text-xs opacity-70">{day.anime.length}</span>
+              </button>
+            ))}
+            <button
+              onClick={() => setFavoritesOnly((value) => !value)}
+              aria-pressed={favoritesOnly}
+              className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-violet-400 aria-pressed:text-rose-300"
+            >
+              <Heart size={14} aria-hidden="true" fill={favoritesOnly ? "currentColor" : "none"} />
+              Favorit saja
+            </button>
+          </div>
+
+          <section aria-label={`Jadwal ${current.day}`} className="mt-4 rounded-xl bg-zinc-900 p-2">
+            {current.anime.length === 0 ? (
+              <p className="p-2 text-sm text-zinc-400">
+                {favoritesOnly
+                  ? `Tidak ada anime favoritmu yang rilis hari ${current.day}.`
+                  : `Tidak ada jadwal rilis hari ${current.day}.`}
+              </p>
+            ) : (
+              <ul className="space-y-1">
+                {current.anime.map((anime) => (
+                  <li key={anime.id}>
+                    <Link
+                      to={`/anime/${anime.id}`}
+                      className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-violet-400"
+                    >
+                      <span className="line-clamp-1">{anime.title}</span>
+                      {favoriteIds.has(anime.id) && (
+                        <Heart
+                          size={12}
+                          className="ml-auto shrink-0 text-rose-300"
+                          fill="currentColor"
+                          aria-label="Favorit"
+                        />
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
       )}
     </div>
   );

@@ -2,17 +2,24 @@ import type {
   AnimeDetail,
   AnimeSummary,
   EpisodeDetail,
+  Genre,
   ScheduleDay,
   StreamServer,
+  StreamSource,
 } from "../../types/anime";
 import { ApiError, fetchDocument, postForm, type Pagination } from "./client";
+import { isFiledonEmbed, parseFiledonVideo } from "./filedon";
 import { mapAnimeList } from "./mappers";
 import {
   OTAKUDESU_AJAX_URL,
   OTAKUDESU_BASE_URL,
   animePath,
   episodePath,
+  genrePath,
+  genresPath,
   ongoingPath,
+  parseGenreAnime,
+  parseGenres,
   parseAjaxActions,
   parseAnimeCards,
   parseAnimeDetail,
@@ -87,7 +94,7 @@ export async function getEpisodeDetail(
 export async function getStreamUrl(
   server: StreamServer,
   signal?: AbortSignal,
-): Promise<string> {
+): Promise<StreamSource> {
   const { referer, ...body } = JSON.parse(server.token) as Record<string, string>;
   const result = await postForm<{ data?: string }>(
     OTAKUDESU_AJAX_URL,
@@ -97,7 +104,17 @@ export async function getStreamUrl(
   );
   const url = parseStreamUrl(result.data);
   if (!url) throw new ApiError("Server ini tidak menyediakan pemutar. Coba server lain.");
-  return url;
+
+  // Filedon: ambil file MP4 langsung (tanpa iklan, progres bisa dicatat); gagal → tetap pakai embed.
+  if (isFiledonEmbed(url)) {
+    try {
+      const video = parseFiledonVideo(await fetchDocument(url, signal));
+      if (video) return { kind: "video", url: video };
+    } catch (error) {
+      if (signal?.aborted) throw error;
+    }
+  }
+  return { kind: "embed", url };
 }
 
 export async function getHome(
@@ -113,6 +130,21 @@ export async function getSchedule(signal?: AbortSignal): Promise<ScheduleDay[]> 
   const days = parseSchedule(await fetchDocument(`${OTAKUDESU_BASE_URL}/jadwal-rilis/`, signal));
   if (days.length === 0) throw new ApiError("Jadwal rilis tidak bisa dibaca.");
   return days;
+}
+
+export async function getGenres(signal?: AbortSignal): Promise<Genre[]> {
+  const genres = parseGenres(await fetchDocument(`${OTAKUDESU_BASE_URL}${genresPath}`, signal));
+  if (genres.length === 0) throw new ApiError("Daftar genre tidak bisa dibaca.");
+  return genres;
+}
+
+export async function getAnimeByGenre(
+  genreId: string,
+  page = 1,
+  signal?: AbortSignal,
+): Promise<PagedResult<AnimeSummary>> {
+  const doc = await fetchDocument(`${OTAKUDESU_BASE_URL}${genrePath(genreId, page)}`, signal);
+  return { items: mapAnimeList(parseGenreAnime(doc)), pagination: parsePagination(doc, page) };
 }
 
 export async function searchAnime(query: string, signal?: AbortSignal): Promise<AnimeSummary[]> {

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Sumber ikon WiBilzebub: kiri malaikat, kanan iblis. Ubah file ini lalu jalankan `npx tauri icon src-tauri/icons/app-icon.svg`. -->
+  <defs>
+    <clipPath id="tile"><rect width="1024" height="1024" rx="224" /></clipPath>
+    <clipPath id="left"><rect width="512" height="1024" /></clipPath>
+    <clipPath id="right"><rect x="512" width="512" height="1024" /></clipPath>
+    <radialGradient id="heaven" cx="0.3" cy="0.25" r="0.9">
+      <stop offset="0" stop-color="#fffaf0" />
+      <stop offset="1" stop-color="#e9dcc2" />
+    </radialGradient>
+    <radialGradient id="hell" cx="0.75" cy="0.8" r="0.9">
+      <stop offset="0" stop-color="#b3202f" />
+      <stop offset="1" stop-color="#4a0710" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe58a" />
+      <stop offset="1" stop-color="#e0a326" />
+    </linearGradient>
+    <linearGradient id="horn" x1="0" y1="1" x2="0.4" y2="0">
+      <stop offset="0" stop-color="#2a0a10" />
+      <stop offset="1" stop-color="#5c1a24" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="512" height="1024" fill="url(#heaven)" />
+    <rect x="512" width="512" height="1024" fill="url(#hell)" />
+
+    <!-- Sayap bulu (kiri) -->
+    <g fill="#ffffff" stroke="#cdb991" stroke-width="10" stroke-linejoin="round">
+      <path d="M300 470 C210 390 120 380 70 420 C130 440 180 480 230 540 Z" />
+      <path d="M300 540 C200 480 110 490 60 540 C130 550 190 590 250 640 Z" />
+      <path d="M310 620 C220 590 140 610 100 660 C170 660 230 690 280 730 Z" />
+    </g>
+
+    <!-- Sayap kelelawar (kanan) -->
+    <path d="M724 470 C800 380 900 350 975 380 C960 440 960 500 985 560
+             C945 540 905 560 890 600 C860 570 820 580 805 625 C785 600 755 600 735 620 Z"
+          fill="#1c0509" stroke="#000" stroke-width="6" stroke-linejoin="round" />
+    <path d="M735 500 L955 400 M760 580 L900 470 M800 610 L870 520" stroke="#3d0d16" stroke-width="10" stroke-linecap="round" />
+
+    <!-- Kepala: kiri kulit cerah, kanan kulit merah -->
+    <g>
+      <circle cx="512" cy="590" r="235" fill="#ffe1cc" clip-path="url(#left)" />
+      <circle cx="512" cy="590" r="235" fill="#d9485a" clip-path="url(#right)" />
+      <circle cx="512" cy="590" r="235" fill="none" stroke="#2b1418" stroke-width="14" />
+    </g>
+
+    <!-- Rambut: kiri pirang, kanan hitam -->
+    <path d="M285 560 C280 420 380 345 512 345 L512 440 C440 430 380 470 350 540 Z" fill="#f6d27a" stroke="#2b1418" stroke-width="12" stroke-linejoin="round" />
+    <path d="M739 560 C744 420 644 345 512 345 L512 440 C584 430 644 470 674 540 Z" fill="#1d070b" stroke="#2b1418" stroke-width="12" stroke-linejoin="round" />
+
+    <!-- Lingkaran cahaya (kiri) -->
+    <g clip-path="url(#left)">
+      <ellipse cx="512" cy="300" rx="200" ry="52" fill="none" stroke="url(#gold)" stroke-width="34" />
+    </g>
+
+    <!-- Tanduk (kanan) -->
+    <path d="M640 400 C700 360 730 280 700 180 C770 250 790 360 700 450 Z" fill="url(#horn)" stroke="#000" stroke-width="10" stroke-linejoin="round" />
+
+    <!-- Mata: kiri tersenyum, kanan menyala -->
+    <path d="M395 600 Q432 560 469 600" fill="none" stroke="#2b1418" stroke-width="18" stroke-linecap="round" />
+    <path d="M552 610 Q596 565 650 590 Q606 635 552 610 Z" fill="#ffd23f" stroke="#2b1418" stroke-width="8" stroke-linejoin="round" />
+    <ellipse cx="602" cy="598" rx="8" ry="20" fill="#1a0507" />
+    <path d="M548 560 L655 535" stroke="#2b1418" stroke-width="16" stroke-linecap="round" />
+
+    <!-- Pipi merona (kiri) -->
+    <ellipse cx="405" cy="665" rx="34" ry="18" fill="#f4a3a3" opacity="0.8" />
+
+    <!-- Mulut + taring (kanan) -->
+    <path d="M440 712 Q512 760 590 705" fill="none" stroke="#2b1418" stroke-width="14" stroke-linecap="round" />
+    <path d="M556 726 L576 714 L572 752 Z" fill="#ffffff" stroke="#2b1418" stroke-width="6" stroke-linejoin="round" />
+
+    <!-- Garis pembelah -->
+    <line x1="512" y1="0" x2="512" y2="1024" stroke="#2b1418" stroke-width="6" opacity="0.35" />
+  </g>
+</svg>

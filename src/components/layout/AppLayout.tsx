@@ -1,8 +1,10 @@
 import { Outlet } from "react-router";
 import Sidebar from "./Sidebar";
 import { MobileHeader, MobileNav } from "./MobileNav";
+import { useNewEpisodeNotifications } from "../../features/library/useNewEpisodeNotifications";
 
 export default function AppLayout() {
+  useNewEpisodeNotifications();
   return (
     <div className="flex h-full">
       <Sidebar />

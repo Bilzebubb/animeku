@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { ChevronRight, ImageOff, Play } from "lucide-react";
 import AnimeCard from "../components/anime/AnimeCard";
 import ErrorState from "../components/common/ErrorState";
+import ProgressBar from "../components/common/ProgressBar";
 import { useHome } from "../features/anime/useHome";
 import { useLibrary } from "../features/library/store";
 import type { AnimeSummary } from "../types/anime";
@@ -50,7 +51,7 @@ function GridSkeleton() {
 }
 
 export default function HomePage() {
-  const { history } = useLibrary();
+  const { history, progress } = useLibrary();
   const { data, isPending, isError, error, refetch } = useHome();
   const continueWatching = history.slice(0, 6);
 
@@ -89,6 +90,9 @@ export default function HomePage() {
                     <Play size={12} aria-hidden="true" /> Lanjut {entry.episodeTitle}
                   </span>
                 </div>
+                {progress[entry.episodeId] && (
+                  <ProgressBar progress={progress[entry.episodeId]} className="mt-2" />
+                )}
                 <h3 className="mt-2 line-clamp-2 text-sm font-medium text-zinc-100 group-hover:text-violet-300">
                   {entry.animeTitle}
                 </h3>

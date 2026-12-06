@@ -1,6 +1,5 @@
 import { Route, Routes } from "react-router";
 import AppLayout from "./components/layout/AppLayout";
-import PagePlaceholder from "./pages/PagePlaceholder";
 import DiscoverPage from "./pages/DiscoverPage";
 import AnimeDetailPage from "./pages/AnimeDetailPage";
 import WatchPage from "./pages/WatchPage";
@@ -10,6 +9,7 @@ import SettingsPage from "./pages/SettingsPage";
 import HomePage from "./pages/HomePage";
 import SearchPage from "./pages/SearchPage";
 import SchedulePage from "./pages/SchedulePage";
+import GenrePage from "./pages/GenrePage";
 
 export default function App() {
   return (
@@ -20,11 +20,11 @@ export default function App() {
         <Route path="discover" element={<DiscoverPage />} />
         <Route path="anime/:animeId" element={<AnimeDetailPage />} />
         <Route path="watch/:episodeId" element={<WatchPage />} />
+        <Route path="genres/:genreId" element={<GenrePage />} />
         <Route path="schedule" element={<SchedulePage />} />
         <Route path="history" element={<HistoryPage />} />
         <Route path="favorites" element={<FavoritesPage />} />
         <Route path="settings" element={<SettingsPage />} />
-        <Route path="about" element={<PagePlaceholder title="About" />} />
       </Route>
     </Routes>
   );

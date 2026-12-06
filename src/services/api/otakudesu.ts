@@ -1,8 +1,10 @@
 // Port dari parser otakudesu di wajik-anime-api (MIT): https://github.com/wajik45/wajik-anime-api
 import type {
   AnimeDetail,
+  AnimeSummary,
   EpisodeDetail,
   EpisodeLink,
+  Genre,
   ScheduleDay,
   StreamServer,
 } from "../../types/anime";
@@ -84,6 +86,36 @@ export function parseAnimeCards(
   });
 }
 
+export const genresPath = "/genre-list/";
+export const genrePath = (genreId: string, page: number) =>
+  page > 1
+    ? `/genres/${encodeURIComponent(genreId)}/page/${page}/`
+    : `/genres/${encodeURIComponent(genreId)}/`;
+
+function parseGenreLinks(links: Iterable<Element>): Genre[] {
+  return Array.from(links, (a) => ({
+    id: lastPathSegment(a.getAttribute("href")),
+    title: text(a),
+  })).filter((genre) => genre.id && genre.title);
+}
+
+export const parseGenres = (doc: Document) => parseGenreLinks(doc.querySelectorAll("ul.genres li a"));
+
+export function parseGenreAnime(doc: Document): AnimeListItemDto[] {
+  return Array.from(doc.querySelectorAll(".page .col-anime"), (el) => {
+    const link = el.querySelector(".col-anime-title a");
+    const poster = el.querySelector(".col-anime-cover img");
+    return {
+      title: text(el.querySelector(".col-anime-title")),
+      poster: poster?.getAttribute("data-src") || poster?.getAttribute("src") || "",
+      // Di halaman genre ini jumlah episode total ("23 Eps"), bukan episode terbaru.
+      episodes: text(el.querySelector(".col-anime-eps"), /(\S+) Eps/),
+      animeId: lastPathSegment(link?.getAttribute("href")),
+      otakudesuUrl: link?.getAttribute("href") ?? undefined,
+    };
+  });
+}
+
 export function parsePagination(doc: Document, page: number): Pagination | null {
   const nav = doc.querySelector(".pagination .pagenavix");
   if (!nav) return null;
@@ -151,10 +183,25 @@ export function parseAnimeDetail(doc: Document, animeId: string): AnimeDetail {
     duration: field("durasi"),
     aired: field("tanggal rilis"),
     studios: field("studio"),
-    genres: Array.from(doc.querySelectorAll(".infozingle a[href*='/genres/']"), (a) => text(a)),
+    genres: parseGenreLinks(doc.querySelectorAll(".infozingle a[href*='/genres/']")),
     synopsis: Array.from(doc.querySelectorAll(".sinopc p"), (p) => text(p)).filter(Boolean),
     episodes: episodeLinks(episodeHeader?.nextElementSibling?.querySelectorAll("li a") ?? []),
+    related: parseRelatedAnime(doc, animeId),
   };
+}
+
+function parseRelatedAnime(doc: Document, animeId: string): AnimeSummary[] {
+  return Array.from(doc.querySelectorAll(".isi-recommend-anime-series .isi-konten"), (el) => {
+    const poster = el.querySelector("img");
+    return {
+      id: lastPathSegment(el.querySelector(".isi-anime a")?.getAttribute("href")),
+      title: text(el.querySelector(".judul-anime")),
+      posterUrl: poster?.getAttribute("data-src") || poster?.getAttribute("src") || null,
+      latestEpisode: null,
+      releaseDay: null,
+      latestReleaseDate: null,
+    };
+  }).filter((anime) => anime.id && anime.title && anime.id !== animeId);
 }
 
 // Server yang tidak bisa diputar di aplikasi (dicek 30 Nov 2026):
@@ -168,13 +215,23 @@ const isBlockedEmbed = (url: string) => new URL(url, OTAKUDESU_BASE_URL).hostnam
 const SERVER_PREFERENCE = ["filedon", "mega"];
 
 // Server kualitas tertinggi dengan host yang paling disukai; null kalau tidak ada server.
-export function preferredServer(servers: StreamServer[]): StreamServer | null {
+// Dengan preferredQuality: kualitas itu, atau yang terdekat di bawahnya, atau kalau tidak ada, yang terkecil di atasnya.
+export function preferredServer(
+  servers: StreamServer[],
+  preferredQuality: number | null = null,
+): StreamServer | null {
   const rank = (s: StreamServer) => {
     const index = SERVER_PREFERENCE.indexOf(s.name.toLowerCase());
     return index === -1 ? SERVER_PREFERENCE.length : index;
   };
   const quality = (s: StreamServer) => Number.parseInt(s.quality, 10) || 0;
-  return [...servers].sort((a, b) => quality(b) - quality(a) || rank(a) - rank(b))[0] ?? null;
+  const distance = (s: StreamServer) =>
+    preferredQuality === null
+      ? -quality(s)
+      : quality(s) <= preferredQuality
+        ? preferredQuality - quality(s)
+        : 100_000 + quality(s);
+  return [...servers].sort((a, b) => distance(a) - distance(b) || rank(a) - rank(b))[0] ?? null;
 }
 
 // `data-content` server berisi JSON base64 {id, i, q}; nonce & action ditambahkan agar bisa langsung dikirim ke admin-ajax.

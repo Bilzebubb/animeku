@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { ImageOff, Play, X } from "lucide-react";
+import ProgressBar, { formatTime } from "../components/common/ProgressBar";
 import {
   clearHistory,
   removeHistory,
@@ -23,7 +24,7 @@ function timeAgo(timestamp: number): string {
 }
 
 export default function HistoryPage() {
-  const { history } = useLibrary();
+  const { history, progress } = useLibrary();
   const [confirmingClear, setConfirmingClear] = useState(false);
 
   return (
@@ -96,6 +97,12 @@ export default function HistoryPage() {
                 <p className="mt-0.5 text-sm text-zinc-400">
                   {entry.episodeTitle} • {timeAgo(entry.watchedAt)}
                 </p>
+                {progress[entry.episodeId] && (
+                  <div className="mt-1.5 flex items-center gap-2 text-xs text-zinc-400">
+                    <ProgressBar progress={progress[entry.episodeId]} className="max-w-48 flex-1" />
+                    {formatTime(progress[entry.episodeId].position)} / {formatTime(progress[entry.episodeId].duration)}
+                  </div>
+                )}
               </div>
               <Link
                 to={`/watch/${entry.episodeId}`}

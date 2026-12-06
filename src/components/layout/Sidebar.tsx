@@ -5,10 +5,10 @@ import {
   Heart,
   History,
   Home,
-  Info,
   Search,
   Settings,
 } from "lucide-react";
+import { useFavoriteUpdates } from "../../features/library/useFavoriteUpdates";
 
 export const navItems = [
   { to: "/", label: "Home", icon: Home, end: true },
@@ -18,8 +18,21 @@ export const navItems = [
   { to: "/history", label: "Watch History", icon: History },
   { to: "/favorites", label: "Favorites", icon: Heart },
   { to: "/settings", label: "Settings", icon: Settings },
-  { to: "/about", label: "About", icon: Info },
 ];
+
+// Jumlah anime favorit yang punya episode baru, ditempel di menu Favorites.
+export function UpdatesBadge({ className = "" }: { className?: string }) {
+  const count = useFavoriteUpdates().size;
+  if (count === 0) return null;
+  return (
+    <span
+      aria-label={`${count} anime favorit punya episode baru`}
+      className={`rounded-full bg-rose-600 px-1.5 text-[11px] font-semibold leading-4 text-white ${className}`}
+    >
+      {count}
+    </span>
+  );
+}
 
 export default function Sidebar() {
   return (
@@ -28,7 +41,7 @@ export default function Sidebar() {
         to="/"
         className="mb-6 px-2 text-lg font-bold text-violet-400 focus-visible:outline-2 focus-visible:outline-violet-400 rounded"
       >
-        Animeku
+        WiBilzebub
       </Link>
 
       <nav aria-label="Navigasi utama" className="flex flex-col gap-1">
@@ -49,6 +62,7 @@ export default function Sidebar() {
           >
             <Icon size={18} aria-hidden="true" />
             {label}
+            {to === "/favorites" && <UpdatesBadge className="ml-auto" />}
           </NavLink>
         ))}
       </nav>

@@ -15,6 +15,17 @@ export interface FavoriteEntry {
   title: string;
   posterUrl: string | null;
   addedAt: number;
+  // Jumlah episode saat terakhir dilihat; episode di atas angka ini dihitung "baru". null = belum diketahui.
+  seenEpisodeCount: number | null;
+  // Jumlah episode saat notifikasi terakhir dikirim, supaya episode yang sama tidak dinotifikasi ulang.
+  notifiedEpisodeCount: number | null;
+}
+
+export interface EpisodeProgress {
+  // Detik.
+  position: number;
+  duration: number;
+  updatedAt: number;
 }
 
 export interface Library {
@@ -24,13 +35,18 @@ export interface Library {
   favorites: FavoriteEntry[];
   // Semua episode yang pernah dibuka, untuk penanda di daftar episode.
   watchedEpisodeIds: string[];
+  // Posisi terakhir per episode (hanya dari pemutar sendiri; embed pihak ketiga tidak memberi progres).
+  progress: Record<string, EpisodeProgress>;
+  // Kualitas video yang dipilih otomatis (mis. 480); null = tertinggi yang tersedia.
+  preferredQuality: number | null;
 }
 
 const STORAGE_KEY = "animeku:library";
-const EMPTY: Library = { version: 1, history: [], favorites: [], watchedEpisodeIds: [] };
+const EMPTY: Library = { version: 1, history: [], favorites: [], watchedEpisodeIds: [], progress: {}, preferredQuality: null };
 
 const isString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 const isTime = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const countOf = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : null);
 const posterOf = (v: unknown) => (typeof v === "string" && v ? v : null);
 
 // Validasi data dari luar (localStorage, file backup): entri rusak dibuang, bukan ditebak.
@@ -57,10 +73,36 @@ export function parseLibrary(raw: unknown): Library | null {
       title: e.title as string,
       posterUrl: posterOf(e.posterUrl),
       addedAt: e.addedAt as number,
+      seenEpisodeCount: countOf(e.seenEpisodeCount),
+      notifiedEpisodeCount: countOf(e.notifiedEpisodeCount),
     }));
   const watchedEpisodeIds = (Array.isArray(data.watchedEpisodeIds) ? data.watchedEpisodeIds : []).filter(isString);
 
-  return { version: 1, history, favorites, watchedEpisodeIds: [...new Set(watchedEpisodeIds)] };
+  // Data lama tanpa progress tetap valid (version tetap 1).
+  const progress: Record<string, EpisodeProgress> = {};
+  const rawProgress = typeof data.progress === "object" && data.progress !== null ? data.progress : {};
+  for (const [episodeId, e] of Object.entries(rawProgress as Record<string, Record<string, unknown>>)) {
+    if (isString(episodeId) && isTime(e?.position) && isTime(e.duration) && e.duration > 0 && isTime(e.updatedAt))
+      progress[episodeId] = {
+        position: Math.min(Math.max(e.position, 0), e.duration),
+        duration: e.duration,
+        updatedAt: e.updatedAt,
+      };
+  }
+
+  const preferredQuality =
+    Number.isInteger(data.preferredQuality) && (data.preferredQuality as number) > 0
+      ? (data.preferredQuality as number)
+      : null;
+
+  return {
+    version: 1,
+    history,
+    favorites,
+    watchedEpisodeIds: [...new Set(watchedEpisodeIds)],
+    progress,
+    preferredQuality,
+  };
 }
 
 function load(): Library {
@@ -106,6 +148,15 @@ export function mergeLibrary(current: Library, incoming: Library): Library {
     history: newest([...current.history, ...incoming.history], (e) => e.animeId, (e) => e.watchedAt),
     favorites: newest([...current.favorites, ...incoming.favorites], (e) => e.animeId, (e) => e.addedAt),
     watchedEpisodeIds: [...new Set([...current.watchedEpisodeIds, ...incoming.watchedEpisodeIds])],
+    // Pengaturan di perangkat ini dipertahankan; dari backup hanya kalau di sini belum diatur.
+    preferredQuality: current.preferredQuality ?? incoming.preferredQuality,
+    progress: Object.fromEntries(
+      newest(
+        [...Object.entries(current.progress), ...Object.entries(incoming.progress)],
+        ([episodeId]) => episodeId,
+        ([, e]) => e.updatedAt,
+      ),
+    ),
   };
 }
 
@@ -131,7 +182,16 @@ export function removeHistory(animeId: string) {
 }
 
 export function clearHistory() {
-  save({ ...library, history: [], watchedEpisodeIds: [] });
+  save({ ...library, history: [], watchedEpisodeIds: [], progress: {} });
+}
+
+// shortcut: progres disimpan untuk setiap episode tanpa batas, pangkas yang lama kalau ukurannya mulai terasa.
+export function saveProgress(episodeId: string, position: number, duration: number) {
+  if (!Number.isFinite(position) || !Number.isFinite(duration) || duration <= 0) return;
+  save({
+    ...library,
+    progress: { ...library.progress, [episodeId]: { position, duration, updatedAt: Date.now() } },
+  });
 }
 
 export function toggleFavorite(entry: Omit<FavoriteEntry, "addedAt">) {
@@ -141,5 +201,30 @@ export function toggleFavorite(entry: Omit<FavoriteEntry, "addedAt">) {
     favorites: exists
       ? library.favorites.filter((e) => e.animeId !== entry.animeId)
       : [{ ...entry, addedAt: Date.now() }, ...library.favorites],
+  });
+}
+
+export function markEpisodesNotified(counts: Map<string, number>) {
+  save({
+    ...library,
+    favorites: library.favorites.map((e) =>
+      counts.has(e.animeId) ? { ...e, notifiedEpisodeCount: counts.get(e.animeId)! } : e,
+    ),
+  });
+}
+
+export function setPreferredQuality(preferredQuality: number | null) {
+  save({ ...library, preferredQuality });
+}
+
+// Tandai semua episode anime favorit sudah dilihat (tidak menyimpan kalau tidak berubah).
+export function markEpisodesSeen(animeId: string, episodeCount: number) {
+  const favorite = library.favorites.find((e) => e.animeId === animeId);
+  if (!favorite || favorite.seenEpisodeCount === episodeCount) return;
+  save({
+    ...library,
+    favorites: library.favorites.map((e) =>
+      e.animeId === animeId ? { ...e, seenEpisodeCount: episodeCount } : e,
+    ),
   });
 }

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { ImageOff } from "lucide-react";
 import type { AnimeSummary } from "../../types/anime";
 
-export default function AnimeCard({ anime }: { anime: AnimeSummary }) {
+export default function AnimeCard({ anime, badge }: { anime: AnimeSummary; badge?: string }) {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
@@ -30,6 +30,11 @@ export default function AnimeCard({ anime }: { anime: AnimeSummary }) {
         {anime.latestEpisode !== null && (
           <span className="absolute left-2 top-2 rounded-md bg-violet-600/90 px-2 py-0.5 text-xs font-medium text-white">
             Eps {anime.latestEpisode}
+          </span>
+        )}
+        {badge && (
+          <span className="absolute right-2 top-2 rounded-md bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white">
+            {badge}
           </span>
         )}
       </div>

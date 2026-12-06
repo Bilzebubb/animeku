@@ -1,9 +1,13 @@
 import { Link } from "react-router";
 import AnimeCard from "../components/anime/AnimeCard";
 import { useLibrary } from "../features/library/store";
+import { useFavoriteUpdates } from "../features/library/useFavoriteUpdates";
 
 export default function FavoritesPage() {
   const { favorites } = useLibrary();
+  const updates = useFavoriteUpdates();
+  // Anime dengan episode baru di depan.
+  const sorted = [...favorites].sort((a, b) => (updates.get(b.animeId) ?? 0) - (updates.get(a.animeId) ?? 0));
 
   return (
     <div>
@@ -18,9 +22,10 @@ export default function FavoritesPage() {
         </p>
       ) : (
         <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4">
-          {favorites.map((favorite) => (
+          {sorted.map((favorite) => (
             <AnimeCard
               key={favorite.animeId}
+              badge={updates.has(favorite.animeId) ? `+${updates.get(favorite.animeId)} baru` : undefined}
               anime={{
                 id: favorite.animeId,
                 title: favorite.title,

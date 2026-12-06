@@ -24,10 +24,12 @@ export interface AnimeDetail {
   duration: string | null;
   aired: string | null;
   studios: string | null;
-  genres: string[];
+  genres: Genre[];
   synopsis: string[];
   // Urutan dari sumber: episode terbaru di atas.
   episodes: EpisodeLink[];
+  // "Rekomendasi anime" dari sumber.
+  related: AnimeSummary[];
 }
 
 export interface StreamServer {
@@ -35,6 +37,12 @@ export interface StreamServer {
   quality: string;
   // Data yang dikirim ke sumber untuk mendapatkan URL pemutar.
   token: string;
+}
+
+// video: file langsung, diputar pemutar sendiri. embed: halaman pemutar pihak ketiga (iframe).
+export interface StreamSource {
+  kind: "video" | "embed";
+  url: string;
 }
 
 export interface EpisodeDetail {
@@ -45,6 +53,11 @@ export interface EpisodeDetail {
   prevEpisodeId: string | null;
   nextEpisodeId: string | null;
   servers: StreamServer[];
+}
+
+export interface Genre {
+  id: string;
+  title: string;
 }
 
 export interface ScheduleDay {

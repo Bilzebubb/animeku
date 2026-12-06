@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { Check, Heart, ImageOff, Play } from "lucide-react";
+import { ArrowDownUp, Check, Heart, ImageOff, Play } from "lucide-react";
+import AnimeCard from "../components/anime/AnimeCard";
+import GenreLinks from "../components/anime/GenreLinks";
 import ErrorState from "../components/common/ErrorState";
 import { useAnimeDetail } from "../features/anime/useAnimeDetail";
-import { toggleFavorite, useLibrary } from "../features/library/store";
+import { markEpisodesSeen, toggleFavorite, useLibrary } from "../features/library/store";
+import type { EpisodeLink } from "../types/anime";
 
 const buttonClass =
   "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400";
@@ -21,11 +24,92 @@ function DetailSkeleton() {
   );
 }
 
+const RANGE_SIZE = 50;
+const episodeNumber = (episode: EpisodeLink) => {
+  const match = episode.title.match(/episode\s+(\d+)/i);
+  return match ? Number(match[1]) : null;
+};
+const chipClass =
+  "rounded-lg px-3 py-1 text-sm focus-visible:outline-2 focus-visible:outline-violet-400";
+
+// Daftar episode panjang dibagi per 50 (urut dari episode pertama), bisa dibalik urutannya.
+function EpisodeList({ episodes, watched }: { episodes: EpisodeLink[]; watched: Set<string> }) {
+  const [newestFirst, setNewestFirst] = useState(true);
+  // Sumber kadang menyelipkan episode di tempat yang salah: urutkan menurut nomor kalau semua episode bernomor.
+  const sourceOrder = [...episodes].reverse();
+  const oldestFirst = episodes.every((episode) => episodeNumber(episode) !== null)
+    ? sourceOrder.sort((a, b) => episodeNumber(a)! - episodeNumber(b)!)
+    : sourceOrder;
+  const ranges = Array.from({ length: Math.ceil(oldestFirst.length / RANGE_SIZE) }, (_, index) =>
+    oldestFirst.slice(index * RANGE_SIZE, (index + 1) * RANGE_SIZE),
+  );
+  // Default: rentang yang berisi episode terbaru.
+  const [rangeIndex, setRangeIndex] = useState(ranges.length - 1);
+  const range = ranges[rangeIndex] ?? [];
+  const shown = newestFirst ? [...range].reverse() : range;
+  const label = (items: EpisodeLink[], index: number) => {
+    const first = episodeNumber(items[0]) ?? index * RANGE_SIZE + 1;
+    const last = episodeNumber(items[items.length - 1]) ?? index * RANGE_SIZE + items.length;
+    return first === last ? `${first}` : `${first}–${last}`;
+  };
+
+  return (
+    <>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {ranges.length > 1 &&
+          ranges.map((items, index) => (
+            <button
+              key={index}
+              onClick={() => setRangeIndex(index)}
+              aria-pressed={index === rangeIndex}
+              className={`${chipClass} bg-zinc-800 hover:bg-zinc-700 aria-pressed:bg-violet-600 aria-pressed:text-white`}
+            >
+              {label(items, index)}
+            </button>
+          ))}
+        <button
+          onClick={() => setNewestFirst((value) => !value)}
+          className={`${chipClass} ml-auto inline-flex items-center gap-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100`}
+        >
+          <ArrowDownUp size={14} aria-hidden="true" />
+          {newestFirst ? "Terbaru dulu" : "Terlama dulu"}
+        </button>
+      </div>
+      <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
+        {shown.map((episode) => (
+          <li key={episode.id}>
+            <Link
+              to={`/watch/${episode.id}`}
+              className={`flex items-center gap-1.5 truncate rounded-lg bg-zinc-900 px-3 py-2 text-sm hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-violet-400 ${
+                watched.has(episode.id) ? "text-zinc-500" : "text-zinc-200"
+              }`}
+            >
+              {watched.has(episode.id) && (
+                <Check size={14} className="shrink-0" aria-label="Sudah ditonton" />
+              )}
+              {episode.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export default function AnimeDetailPage() {
   const { animeId = "" } = useParams();
+  // key: rentang, urutan & status gambar direset saat pindah ke anime lain (mis. dari anime terkait).
+  return <AnimeDetailContent key={animeId} animeId={animeId} />;
+}
+
+function AnimeDetailContent({ animeId }: { animeId: string }) {
   const { data, isPending, isError, error, refetch } = useAnimeDetail(animeId);
   const [imageFailed, setImageFailed] = useState(false);
   const library = useLibrary();
+  // Membuka halaman anime favorit = episode barunya sudah dilihat.
+  useEffect(() => {
+    if (data) markEpisodesSeen(data.id, data.episodes.length);
+  }, [data]);
 
   if (isPending) return <DetailSkeleton />;
   if (isError)
@@ -81,16 +165,9 @@ export default function AnimeDetailPage() {
             </p>
           )}
           {data.genres.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Genre">
-              {data.genres.map((genre) => (
-                <li
-                  key={genre}
-                  className="rounded-md bg-zinc-800 px-2 py-0.5 text-xs text-zinc-300"
-                >
-                  {genre}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-3">
+              <GenreLinks genres={data.genres} />
+            </div>
           )}
 
           <div className="mt-5 flex flex-wrap gap-3">
@@ -116,6 +193,8 @@ export default function AnimeDetailPage() {
                   animeId: data.id,
                   title: data.title,
                   posterUrl: data.posterUrl,
+                  seenEpisodeCount: data.episodes.length,
+                  notifiedEpisodeCount: null,
                 })
               }
               aria-pressed={isFavorite}
@@ -148,25 +227,20 @@ export default function AnimeDetailPage() {
         {data.episodes.length === 0 ? (
           <p className="mt-2 text-sm text-zinc-400">Belum ada episode.</p>
         ) : (
-          <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
-            {data.episodes.map((episode) => (
-              <li key={episode.id}>
-                <Link
-                  to={`/watch/${episode.id}`}
-                  className={`flex items-center gap-1.5 truncate rounded-lg bg-zinc-900 px-3 py-2 text-sm hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-violet-400 ${
-                    watched.has(episode.id) ? "text-zinc-500" : "text-zinc-200"
-                  }`}
-                >
-                  {watched.has(episode.id) && (
-                    <Check size={14} className="shrink-0" aria-label="Sudah ditonton" />
-                  )}
-                  {episode.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <EpisodeList episodes={data.episodes} watched={watched} />
         )}
       </section>
+
+      {data.related.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold">Anime Terkait</h2>
+          <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-4">
+            {data.related.map((anime) => (
+              <AnimeCard key={anime.id} anime={anime} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

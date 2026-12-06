@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "animeku-desktop",
+  "productName": "WiBilzebub",
   "version": "0.1.0",
   "identifier": "com.stella.animeku-desktop",
   "build": {
@@ -12,9 +12,12 @@
   "app": {
     "windows": [
       {
-        "title": "animeku-desktop",
-        "width": 800,
-        "height": 600
+        "title": "WiBilzebub",
+        "width": 1100,
+        "height": 700,
+        "center": true,
+        "minWidth": 400,
+        "minHeight": 500
       }
     ],
     "security": {

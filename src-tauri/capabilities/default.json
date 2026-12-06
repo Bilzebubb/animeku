@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:default",
     "opener:default",
@@ -12,7 +14,15 @@
     "fs:allow-write-text-file",
     {
       "identifier": "http:default",
-      "allow": [{ "url": "https://otakudesu.blog/*" }]
-    }
+      "allow": [
+        {
+          "url": "https://otakudesu.blog/*"
+        },
+        {
+          "url": "https://filedon.co/*"
+        }
+      ]
+    },
+    "notification:default"
   ]
 }
