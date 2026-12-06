@@ -10,9 +10,8 @@ import type {
 } from "../../types/anime";
 import type { Pagination } from "./client";
 import type { AnimeListItemDto } from "./schemas";
+import { otakudesuBaseUrl } from "./sources";
 
-// Domain otakudesu sering berganti: kalau berganti, ubah di sini dan di src-tauri/capabilities/default.json.
-export const OTAKUDESU_BASE_URL = "https://otakudesu.blog";
 
 function text(el: Element | null, pattern?: RegExp): string {
   const value = el?.textContent?.trim() ?? "";
@@ -139,8 +138,6 @@ export function parsePagination(doc: Document, page: number): Pagination | null 
   };
 }
 
-export const OTAKUDESU_AJAX_URL = `${OTAKUDESU_BASE_URL}/wp-admin/admin-ajax.php`;
-
 export const animePath = (animeId: string) => `/anime/${encodeURIComponent(animeId)}/`;
 export const episodePath = (episodeId: string) => `/episode/${encodeURIComponent(episodeId)}/`;
 
@@ -209,7 +206,7 @@ function parseRelatedAnime(doc: Document, animeId: string): AnimeSummary[] {
 // - vidhide: menolak iframe ber-sandbox (yang dipakai untuk memblokir popup iklan).
 // shortcut: dicocokkan lewat nama server/host; perbarui kalau otakudesu menambah server baru.
 const BLOCKED_SERVER = /^(odcdn|odstream|ondesu|vidhide)/i;
-const isBlockedEmbed = (url: string) => new URL(url, OTAKUDESU_BASE_URL).hostname.includes("desustream");
+const isBlockedEmbed = (url: string) => new URL(url, otakudesuBaseUrl()).hostname.includes("desustream");
 
 // Urutan preferensi: filedon (tanpa kuota) lalu mega (kuota transfer gratis terbatas).
 const SERVER_PREFERENCE = ["filedon", "mega"];
@@ -241,7 +238,7 @@ export function parseEpisodeDetail(
   nonce: string,
   serverAction: string,
 ): EpisodeDetail {
-  const referer = `${OTAKUDESU_BASE_URL}${episodePath(episodeId)}`;
+  const referer = `${otakudesuBaseUrl()}${episodePath(episodeId)}`;
   const servers: StreamServer[] = [];
   for (const a of doc.querySelectorAll(".mirrorstream ul li a[data-content]")) {
     if (BLOCKED_SERVER.test(text(a))) continue;

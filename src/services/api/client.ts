@@ -22,7 +22,7 @@ export class ApiError extends Error {
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
 
-// Request lewat plugin HTTP Tauri (Rust), jadi tidak kena CORS. Setiap domain sumber harus diizinkan di src-tauri/capabilities/default.json.
+// Request lewat plugin HTTP Tauri (Rust), jadi tidak kena CORS. Scope http di src-tauri/capabilities/default.json mengizinkan semua https karena domain sumber bisa berganti lewat sources.json.
 async function send(url: string, init: RequestInit): Promise<Response> {
   let response: Response;
   try {

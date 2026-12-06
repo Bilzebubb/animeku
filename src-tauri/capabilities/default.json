@@ -16,10 +16,7 @@
       "identifier": "http:default",
       "allow": [
         {
-          "url": "https://otakudesu.blog/*"
-        },
-        {
-          "url": "https://filedon.co/*"
+          "url": "https://*"
         }
       ]
     },

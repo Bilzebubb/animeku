@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { Download, RefreshCw, Upload } from "lucide-react";
 import { exportBackup, importBackup } from "../features/library/backup";
 import { setPreferredQuality, useLibrary } from "../features/library/store";
+import { APP_VERSION, useAppUpdate } from "../features/update/useAppUpdate";
+import { InstallUpdateButton } from "../components/common/UpdateBanner";
 
 const QUALITIES = [
   { value: null, label: "Otomatis (tertinggi)" },
@@ -19,6 +21,7 @@ export default function SettingsPage() {
   const { history, favorites, preferredQuality } = useLibrary();
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
+  const appUpdate = useAppUpdate();
 
   async function run(action: () => Promise<string | null>) {
     setBusy(true);
@@ -120,6 +123,34 @@ export default function SettingsPage() {
             {status.message}
           </p>
         )}
+      </section>
+
+      <section className="mt-6 rounded-xl bg-zinc-900 p-5" aria-labelledby="update-heading">
+        <h2 id="update-heading" className="text-lg font-semibold">
+          Pembaruan
+        </h2>
+        <p className="mt-1 text-sm text-zinc-400">Versi terpasang: {APP_VERSION}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3" aria-live="polite">
+          <button
+            disabled={appUpdate.isFetching}
+            onClick={() => appUpdate.refetch()}
+            className={buttonClass}
+          >
+            <RefreshCw size={16} aria-hidden="true" />
+            {appUpdate.isFetching ? "Mengecek…" : "Cek pembaruan"}
+          </button>
+          {!appUpdate.isFetching &&
+            (appUpdate.isError ? (
+              <span className="text-sm text-red-300">Tidak bisa mengecek pembaruan. Periksa koneksi internet.</span>
+            ) : appUpdate.data ? (
+              <>
+                <span className="text-sm text-zinc-300">Versi {appUpdate.data.version} tersedia.</span>
+                <InstallUpdateButton update={appUpdate.data} />
+              </>
+            ) : (
+              appUpdate.isSuccess && <span className="text-sm text-emerald-300">Sudah versi terbaru.</span>
+            ))}
+        </div>
       </section>
     </div>
   );

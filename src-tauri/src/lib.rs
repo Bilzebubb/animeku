@@ -48,6 +48,17 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .setup(|app| {
+            // Pembaruan otomatis hanya di desktop; Android mengunduh APK baru dari GitHub Releases.
+            #[cfg(desktop)]
+            {
+                app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.handle().plugin(tauri_plugin_process::init())?;
+            }
+            #[cfg(mobile)]
+            let _ = app;
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![greet, show_notification])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -9,6 +9,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useFavoriteUpdates } from "../../features/library/useFavoriteUpdates";
+import { APP_VERSION } from "../../features/update/useAppUpdate";
 
 export const navItems = [
   { to: "/", label: "Home", icon: Home, end: true },
@@ -67,7 +68,7 @@ export default function Sidebar() {
         ))}
       </nav>
       <div className="mt-auto px-2 text-xs font-medium text-zinc-400">
-        0.1.0
+        {APP_VERSION}
       </div>
     </aside>
   );

@@ -11,8 +11,6 @@ import { ApiError, fetchDocument, postForm, type Pagination } from "./client";
 import { isFiledonEmbed, parseFiledonVideo } from "./filedon";
 import { mapAnimeList } from "./mappers";
 import {
-  OTAKUDESU_AJAX_URL,
-  OTAKUDESU_BASE_URL,
   animePath,
   episodePath,
   genrePath,
@@ -31,6 +29,7 @@ import {
   searchPath,
   parseStreamUrl,
 } from "./otakudesu";
+import { otakudesuAjaxUrl, otakudesuBaseUrl } from "./sources";
 
 export interface PagedResult<T> {
   items: T[];
@@ -42,7 +41,7 @@ export async function getOngoingAnime(
   signal?: AbortSignal,
 ): Promise<PagedResult<AnimeSummary>> {
   const doc = await fetchDocument(
-    `${OTAKUDESU_BASE_URL}${ongoingPath(page)}`,
+    `${otakudesuBaseUrl()}${ongoingPath(page)}`,
     signal,
   );
 
@@ -56,7 +55,7 @@ export async function getAnimeDetail(
   animeId: string,
   signal?: AbortSignal,
 ): Promise<AnimeDetail> {
-  const doc = await fetchDocument(`${OTAKUDESU_BASE_URL}${animePath(animeId)}`, signal);
+  const doc = await fetchDocument(`${otakudesuBaseUrl()}${animePath(animeId)}`, signal);
   const detail = parseAnimeDetail(doc, animeId);
   if (!detail.title) throw new ApiError("Anime tidak ditemukan.", 404);
   return detail;
@@ -66,7 +65,7 @@ export async function getEpisodeDetail(
   episodeId: string,
   signal?: AbortSignal,
 ): Promise<EpisodeDetail> {
-  const referer = `${OTAKUDESU_BASE_URL}${episodePath(episodeId)}`;
+  const referer = `${otakudesuBaseUrl()}${episodePath(episodeId)}`;
   const doc = await fetchDocument(referer, signal);
   const { serverAction, nonceAction } = parseAjaxActions(doc);
 
@@ -75,7 +74,7 @@ export async function getEpisodeDetail(
   if (nonceAction) {
     try {
       const result = await postForm<{ data?: string }>(
-        OTAKUDESU_AJAX_URL,
+        otakudesuAjaxUrl(),
         { action: nonceAction },
         referer,
         signal,
@@ -97,7 +96,7 @@ export async function getStreamUrl(
 ): Promise<StreamSource> {
   const { referer, ...body } = JSON.parse(server.token) as Record<string, string>;
   const result = await postForm<{ data?: string }>(
-    OTAKUDESU_AJAX_URL,
+    otakudesuAjaxUrl(),
     Object.fromEntries(Object.entries(body).map(([key, value]) => [key, String(value)])),
     referer,
     signal,
@@ -120,20 +119,20 @@ export async function getStreamUrl(
 export async function getHome(
   signal?: AbortSignal,
 ): Promise<{ ongoing: AnimeSummary[]; completed: AnimeSummary[] }> {
-  const { ongoing, completed } = parseHome(await fetchDocument(`${OTAKUDESU_BASE_URL}/`, signal));
+  const { ongoing, completed } = parseHome(await fetchDocument(`${otakudesuBaseUrl()}/`, signal));
   if (ongoing.length === 0 && completed.length === 0)
     throw new ApiError("Beranda sumber anime tidak bisa dibaca.");
   return { ongoing: mapAnimeList(ongoing), completed: mapAnimeList(completed) };
 }
 
 export async function getSchedule(signal?: AbortSignal): Promise<ScheduleDay[]> {
-  const days = parseSchedule(await fetchDocument(`${OTAKUDESU_BASE_URL}/jadwal-rilis/`, signal));
+  const days = parseSchedule(await fetchDocument(`${otakudesuBaseUrl()}/jadwal-rilis/`, signal));
   if (days.length === 0) throw new ApiError("Jadwal rilis tidak bisa dibaca.");
   return days;
 }
 
 export async function getGenres(signal?: AbortSignal): Promise<Genre[]> {
-  const genres = parseGenres(await fetchDocument(`${OTAKUDESU_BASE_URL}${genresPath}`, signal));
+  const genres = parseGenres(await fetchDocument(`${otakudesuBaseUrl()}${genresPath}`, signal));
   if (genres.length === 0) throw new ApiError("Daftar genre tidak bisa dibaca.");
   return genres;
 }
@@ -143,11 +142,11 @@ export async function getAnimeByGenre(
   page = 1,
   signal?: AbortSignal,
 ): Promise<PagedResult<AnimeSummary>> {
-  const doc = await fetchDocument(`${OTAKUDESU_BASE_URL}${genrePath(genreId, page)}`, signal);
+  const doc = await fetchDocument(`${otakudesuBaseUrl()}${genrePath(genreId, page)}`, signal);
   return { items: mapAnimeList(parseGenreAnime(doc)), pagination: parsePagination(doc, page) };
 }
 
 export async function searchAnime(query: string, signal?: AbortSignal): Promise<AnimeSummary[]> {
-  const doc = await fetchDocument(`${OTAKUDESU_BASE_URL}${searchPath(query)}`, signal);
+  const doc = await fetchDocument(`${otakudesuBaseUrl()}${searchPath(query)}`, signal);
   return mapAnimeList(parseSearchResults(doc));
 }

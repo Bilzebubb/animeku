@@ -14,8 +14,27 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Kunci rilis APK: keystore.properties (keyAlias, password, storeFile) tidak di-commit; dibuat oleh workflow rilis.
+// Tanpa file ini build rilis tetap jalan tapi tidak ditandatangani; build debug tidak terpengaruh.
+val keystoreProperties = Properties().apply {
+    val propFile = rootProject.file("keystore.properties")
+    if (propFile.exists()) {
+        propFile.inputStream().use { load(it) }
+    }
+}
+
 android {
     compileSdk = 37
+    if (!keystoreProperties.isEmpty) {
+        signingConfigs {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("password")
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("password")
+            }
+        }
+    }
     namespace = "com.stella.animeku_desktop"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
@@ -39,6 +58,7 @@ android {
             }
         }
         getByName("release") {
+            if (!keystoreProperties.isEmpty) signingConfig = signingConfigs.getByName("release")
             optimization {
                enable = true
             }
