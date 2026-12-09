@@ -46,7 +46,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg1MTEyRTc4ODg3M0FGMDkKUldRSnIzT0llQzRSaGIybkR3dzE3MWVBRFcwMHQvcG94Q0RDM3RCam83dytmay9ycnRVUlZtS3AK",
       "endpoints": [
-        "https://github.com/FebrielMD/animeku/releases/latest/download/latest.json"
+        "https://github.com/Bilzebubb/animeku/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

@@ -164,7 +164,7 @@ class EpisodeCheckWorker(context: Context, params: WorkerParameters) : Worker(co
   companion object {
     private const val CHANNEL = "episode-baru"
     private const val TAG = "EpisodeCheck"
-    private const val SOURCES_URL = "https://raw.githubusercontent.com/FebrielMD/animeku/main/sources.json"
+    private const val SOURCES_URL = "https://raw.githubusercontent.com/Bilzebubb/animeku/main/sources.json"
     private const val USER_AGENT =
       "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
 

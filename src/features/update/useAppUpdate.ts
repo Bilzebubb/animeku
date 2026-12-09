@@ -8,7 +8,7 @@ import { version } from "../../../package.json";
 // Versi aplikasi = versi package.json (tauri.conf.json membacanya dari sana).
 export const APP_VERSION = version;
 
-const LATEST_RELEASE_URL = "https://api.github.com/repos/FebrielMD/animeku/releases/latest";
+const LATEST_RELEASE_URL = "https://api.github.com/repos/Bilzebubb/animeku/releases/latest";
 // shortcut: Android dikenali dari user agent; pakai plugin-os kalau nanti iOS ikut dirilis.
 export const isAndroid = /Android/i.test(navigator.userAgent);
 

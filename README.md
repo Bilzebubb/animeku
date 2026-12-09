@@ -6,7 +6,7 @@ Wibawang tidak menyimpan video apa pun. Aplikasi ini mengambil daftar anime dan 
 
 ## Unduh
 
-Semua file ada di halaman **[Rilis terbaru](https://github.com/FebrielMD/animeku/releases/latest)**, bagian *Assets*. Pilih sesuai perangkatmu:
+Semua file ada di halaman **[Rilis terbaru](https://github.com/Bilzebubb/animeku/releases/latest)**, bagian *Assets*. Pilih sesuai perangkatmu:
 
 | Perangkat | File yang diunduh |
 |---|---|
@@ -76,7 +76,7 @@ Sebaiknya ekspor backup sesekali, dan selalu sebelum menghapus aplikasi, karena 
 
 - **Daftar anime tidak muncul:** periksa koneksi internet. Situs sumbernya kadang pindah alamat; aplikasi mengikuti alamat baru secara otomatis, jadi coba buka ulang aplikasinya beberapa saat kemudian.
 - **Video tidak jalan:** di halaman nonton, pilih server lain di panel **Server**, atau coba sumber **Cadangan**.
-- Masalah lain bisa dilaporkan di [Issues](https://github.com/FebrielMD/animeku/issues).
+- Masalah lain bisa dilaporkan di [Issues](https://github.com/Bilzebubb/animeku/issues).
 
 ## Untuk pengembang
 

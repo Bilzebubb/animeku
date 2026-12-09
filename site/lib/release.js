@@ -1,6 +1,6 @@
 // Rilis terbaru dibaca dari latest.json milik updater (lewat github.com, bukan API, jadi tanpa batas permintaan).
 // Alamat GitHub hanya dipakai di server ini; pengunjung hanya melihat alamat situs.
-const REPO = "FebrielMD/animeku";
+const REPO = "Bilzebubb/animeku";
 
 export async function latestVersion() {
   const response = await fetch(`https://github.com/${REPO}/releases/latest/download/latest.json`, {

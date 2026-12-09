@@ -3,7 +3,7 @@ import { parseOrigin, webUrl } from "./url";
 
 // Domain sumber sering berganti. Domain terbaru dibaca dari sources.json di repo GitHub,
 // jadi kalau domain pindah cukup ubah file itu (tanpa rilis aplikasi baru).
-const SOURCES_URL = "https://raw.githubusercontent.com/FebrielMD/animeku/main/sources.json";
+const SOURCES_URL = "https://raw.githubusercontent.com/Bilzebubb/animeku/main/sources.json";
 // otakudesu: sumber utama. oploverz: cadangan di halaman tonton.
 // komiku: detail & halaman baca manga. komikuApi: daftar & pencarian manga Komiku.
 const DEFAULTS = {
