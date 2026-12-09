@@ -28,6 +28,16 @@ export interface EpisodeProgress {
   updatedAt: number;
 }
 
+// Manga yang sedang dibaca: satu entri per manga, chapter terakhir yang dibuka.
+export interface ReadingEntry {
+  mangaId: string;
+  title: string;
+  posterUrl: string | null;
+  chapterId: string;
+  chapterTitle: string;
+  readAt: number;
+}
+
 export interface Library {
   version: 1;
   // Satu entri per anime, episode terakhir yang dibuka; terbaru di depan.
@@ -39,10 +49,23 @@ export interface Library {
   progress: Record<string, EpisodeProgress>;
   // Kualitas video yang dipilih otomatis (mis. 480); null = tertinggi yang tersedia.
   preferredQuality: number | null;
+  // Manga: terbaru di depan; ditambahkan tanpa menaikkan version (data lama → kosong).
+  reading: ReadingEntry[];
+  // Semua chapter yang pernah dibuka, untuk penanda di daftar chapter.
+  readChapterIds: string[];
 }
 
 const STORAGE_KEY = "animeku:library";
-const EMPTY: Library = { version: 1, history: [], favorites: [], watchedEpisodeIds: [], progress: {}, preferredQuality: null };
+const EMPTY: Library = {
+  version: 1,
+  history: [],
+  favorites: [],
+  watchedEpisodeIds: [],
+  progress: {},
+  preferredQuality: null,
+  reading: [],
+  readChapterIds: [],
+};
 
 const isString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 const isTime = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -95,6 +118,18 @@ export function parseLibrary(raw: unknown): Library | null {
       ? (data.preferredQuality as number)
       : null;
 
+  const reading = list(data.reading)
+    .filter((e) => isString(e?.mangaId) && isString(e.title) && isString(e.chapterId) && isTime(e.readAt))
+    .map((e) => ({
+      mangaId: e.mangaId as string,
+      title: e.title as string,
+      posterUrl: posterOf(e.posterUrl),
+      chapterId: e.chapterId as string,
+      chapterTitle: isString(e.chapterTitle) ? e.chapterTitle : (e.chapterId as string),
+      readAt: e.readAt as number,
+    }));
+  const readChapterIds = (Array.isArray(data.readChapterIds) ? data.readChapterIds : []).filter(isString);
+
   return {
     version: 1,
     history,
@@ -102,6 +137,8 @@ export function parseLibrary(raw: unknown): Library | null {
     watchedEpisodeIds: [...new Set(watchedEpisodeIds)],
     progress,
     preferredQuality,
+    reading,
+    readChapterIds: [...new Set(readChapterIds)],
   };
 }
 
@@ -157,6 +194,8 @@ export function mergeLibrary(current: Library, incoming: Library): Library {
         ([, e]) => e.updatedAt,
       ),
     ),
+    reading: newest([...current.reading, ...incoming.reading], (e) => e.mangaId, (e) => e.readAt),
+    readChapterIds: [...new Set([...current.readChapterIds, ...incoming.readChapterIds])],
   };
 }
 
@@ -175,6 +214,21 @@ export function recordWatch(entry: Omit<HistoryEntry, "watchedAt">) {
       ? library.watchedEpisodeIds
       : [...library.watchedEpisodeIds, entry.episodeId],
   });
+}
+
+// Dicatat saat halaman baca chapter dibuka.
+export function recordRead(entry: Omit<ReadingEntry, "readAt">) {
+  save({
+    ...library,
+    reading: [{ ...entry, readAt: Date.now() }, ...library.reading.filter((e) => e.mangaId !== entry.mangaId)],
+    readChapterIds: library.readChapterIds.includes(entry.chapterId)
+      ? library.readChapterIds
+      : [...library.readChapterIds, entry.chapterId],
+  });
+}
+
+export function removeReading(mangaId: string) {
+  save({ ...library, reading: library.reading.filter((e) => e.mangaId !== mangaId) });
 }
 
 // Tandai episode sudah/belum ditonton secara manual (menu tahan episode di halaman anime).

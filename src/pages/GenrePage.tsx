@@ -1,4 +1,5 @@
 import { useSearchParams, useParams } from "react-router";
+import AnimeCard from "../components/anime/AnimeCard";
 import PagedAnimeGrid from "../components/anime/PagedAnimeGrid";
 import { useGenreAnime, useGenres } from "../features/anime/useGenres";
 
@@ -20,6 +21,7 @@ export default function GenrePage() {
         query={anime}
         page={page}
         onPageChange={(next) => setParams(next > 1 ? { page: String(next) } : {})}
+        renderItem={(item) => <AnimeCard anime={item} />}
       />
     </div>
   );

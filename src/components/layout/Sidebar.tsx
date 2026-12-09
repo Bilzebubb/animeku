@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router";
 import {
+  BookOpen,
   CalendarDays,
   Heart,
   History,
@@ -11,6 +12,7 @@ import { APP_VERSION } from "../../features/update/useAppUpdate";
 
 export const navItems = [
   { to: "/", label: "Beranda", icon: Home, end: true },
+  { to: "/manga", label: "Manga", icon: BookOpen },
   { to: "/schedule", label: "Jadwal rilis", icon: CalendarDays },
   { to: "/history", label: "Riwayat", icon: History },
   { to: "/favorites", label: "Favorit", icon: Heart },

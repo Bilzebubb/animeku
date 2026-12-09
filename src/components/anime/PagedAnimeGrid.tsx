@@ -1,11 +1,9 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
-import AnimeCard from "./AnimeCard";
 import ErrorState from "../common/ErrorState";
 import EmptyState from "../common/EmptyState";
 import type { PagedResult } from "../../services/api/endpoints";
-import type { AnimeSummary } from "../../types/anime";
 
 export function GridSkeleton({ count = 12, className = "mt-6" }: { count?: number; className?: string }) {
   return (
@@ -21,12 +19,17 @@ export function GridSkeleton({ count = 12, className = "mt-6" }: { count?: numbe
   );
 }
 
-// Kisi anime berhalaman (Beranda, Genre): status memuat / error / kosong + paginasi.
-export default function PagedAnimeGrid(props: {
-  query: UseQueryResult<PagedResult<AnimeSummary>>;
+interface GridProps<T> {
+  query: UseQueryResult<PagedResult<T>>;
   page: number;
   onPageChange: (page: number) => void;
-}) {
+  // Kartu per item (anime: AnimeCard, manga: MangaCard).
+  renderItem: (item: T) => ReactNode;
+  emptyTitle?: string;
+}
+
+// Kisi poster berhalaman (Beranda, Genre, Manga): status memuat / error / kosong + paginasi.
+export default function PagedAnimeGrid<T extends { id: string }>(props: GridProps<T>) {
   // Ganti halaman → gulir ke awal kisi ini (bukan ke atas <main>: di Beranda kisi ada di bawah bagian lain).
   const top = useRef<HTMLDivElement>(null);
   const shownPage = useRef(props.page);
@@ -42,21 +45,19 @@ export default function PagedAnimeGrid(props: {
   );
 }
 
-function GridBody({
+function GridBody<T extends { id: string }>({
   query,
   page,
   onPageChange,
-}: {
-  query: UseQueryResult<PagedResult<AnimeSummary>>;
-  page: number;
-  onPageChange: (page: number) => void;
-}) {
+  renderItem,
+  emptyTitle = "Tidak ada anime yang ditemukan.",
+}: GridProps<T>) {
   const { data, isPending, isError, error, refetch, isFetching } = query;
 
   if (isPending) return <GridSkeleton />;
   if (isError) return <ErrorState message={error.message} onRetry={() => refetch()} />;
   if (data.items.length === 0)
-    return <EmptyState icon={SearchX} title="Tidak ada anime yang ditemukan." className="mt-6" />;
+    return <EmptyState icon={SearchX} title={emptyTitle} className="mt-6" />;
 
   return (
     <>
@@ -64,8 +65,8 @@ function GridBody({
         className={`poster-grid mt-6 transition-opacity duration-200 ${isFetching ? "opacity-60" : ""}`}
         aria-busy={isFetching}
       >
-        {data.items.map((anime) => (
-          <AnimeCard key={anime.id} anime={anime} />
+        {data.items.map((item) => (
+          <Fragment key={item.id}>{renderItem(item)}</Fragment>
         ))}
       </div>
 

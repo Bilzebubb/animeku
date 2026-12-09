@@ -41,9 +41,21 @@ import {
   type OploverzSeries,
   parseOploverzStreams,
 } from "./oploverz";
-import { oploverzBaseUrl, otakudesuAjaxUrl, otakudesuBaseUrl } from "./sources";
+import { komikuApiUrl, komikuBaseUrl, oploverzBaseUrl, otakudesuAjaxUrl, otakudesuBaseUrl } from "./sources";
 import { normalizeTitle, seriesTitle } from "./titles";
 import { oploverzId } from "./ids";
+import type { ChapterPages, MangaDetail, MangaSummary } from "../../types/manga";
+import {
+  chapterPath,
+  mangaHasNextPage,
+  mangaListPath,
+  mangaPath,
+  mangaSearchPath,
+  parseChapter,
+  parseMangaCards,
+  parseMangaDetail,
+  type MangaListKind,
+} from "./komiku";
 
 export interface PagedResult<T> {
   items: T[];
@@ -277,4 +289,42 @@ export async function findOploverzEpisode(
 
   const streams = parseOploverzStreams(await fetchDocument(episode.url, signal));
   return streams.length > 0 ? { title: `${anime.title} Episode ${episodeNumber}`, streams } : null;
+}
+
+// --- Manga (Komiku) ---
+
+export async function getMangaList(
+  kind: MangaListKind,
+  page = 1,
+  signal?: AbortSignal,
+): Promise<PagedResult<MangaSummary>> {
+  const doc = await fetchDocument(`${komikuApiUrl()}${mangaListPath(kind, page)}`, signal);
+  const hasNextPage = mangaHasNextPage(doc);
+  return {
+    items: parseMangaCards(doc),
+    pagination: {
+      currentPage: page,
+      prevPage: page > 1 ? page - 1 : null,
+      hasPrevPage: page > 1,
+      nextPage: hasNextPage ? page + 1 : null,
+      hasNextPage,
+      totalPages: null,
+    },
+  };
+}
+
+export async function searchManga(query: string, signal?: AbortSignal): Promise<MangaSummary[]> {
+  return parseMangaCards(await fetchDocument(`${komikuApiUrl()}${mangaSearchPath(query)}`, signal));
+}
+
+export async function getMangaDetail(mangaId: string, signal?: AbortSignal): Promise<MangaDetail> {
+  const detail = parseMangaDetail(await fetchDocument(`${komikuBaseUrl()}${mangaPath(mangaId)}`, signal), mangaId);
+  if (detail.chapters.length === 0 && !detail.posterUrl) throw new ApiError("Manga tidak ditemukan.", 404);
+  return detail;
+}
+
+export async function getChapter(chapterId: string, signal?: AbortSignal): Promise<ChapterPages> {
+  const chapter = parseChapter(await fetchDocument(`${komikuBaseUrl()}${chapterPath(chapterId)}`, signal), chapterId);
+  if (chapter.images.length === 0) throw new ApiError("Halaman chapter tidak ditemukan.", 404);
+  return chapter;
 }

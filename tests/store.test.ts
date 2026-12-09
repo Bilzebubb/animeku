@@ -81,3 +81,32 @@ test("setEpisodesWatched menandai tanpa duplikat dan hanya menghapus yang dimint
   setEpisodesWatched(["ep-2"], false);
   assert.deepEqual(watched(), ["ep-1", "ep-3"]);
 });
+
+test("riwayat baca manga: data lama tanpa reading tetap valid, entri rusak dibuang, merge ambil terbaru", () => {
+  const old = parseLibrary({ version: 1, history: [] })!;
+  assert.deepEqual(old.reading, []);
+  assert.deepEqual(old.readChapterIds, []);
+
+  const read = (mangaId: string, chapterId: string, readAt: number) => ({
+    mangaId,
+    title: mangaId,
+    posterUrl: null,
+    chapterId,
+    chapterTitle: chapterId,
+    readAt,
+  });
+  const parsed = parseLibrary({
+    version: 1,
+    reading: [read("op", "op-1", 1), { mangaId: "rusak" }],
+    readChapterIds: ["op-1", "op-1", 7],
+  })!;
+  assert.deepEqual(parsed.reading.map((e) => e.mangaId), ["op"]);
+  assert.deepEqual(parsed.readChapterIds, ["op-1"]);
+
+  const merged = mergeLibrary(
+    { ...parsed, reading: [read("op", "op-2", 20)], readChapterIds: ["op-2"] },
+    { ...parsed, reading: [read("op", "op-1", 10), read("nar", "nar-5", 30)], readChapterIds: ["op-1", "nar-5"] },
+  );
+  assert.deepEqual(merged.reading.map((e) => e.chapterId), ["nar-5", "op-2"]);
+  assert.deepEqual(merged.readChapterIds.sort(), ["nar-5", "op-1", "op-2"]);
+});

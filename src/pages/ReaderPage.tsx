@@ -1,0 +1,136 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+import { ChevronLeft, ChevronRight, ImageOff, List } from "lucide-react";
+import ErrorState from "../components/common/ErrorState";
+import { mangaHref, readHref } from "../components/manga/MangaCard";
+import { recordRead } from "../features/library/store";
+import { useChapter, useMangaDetail } from "../features/manga/useManga";
+
+// Satu halaman komik: tinggi minimum sampai gambarnya termuat supaya gambar malas di bawahnya tidak ikut termuat semua.
+function Page({ src, index }: { src: string; index: number }) {
+  const [state, setState] = useState<"loading" | "done" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
+  if (state === "error") {
+    return (
+      <div className="flex aspect-2/3 flex-col items-center justify-center gap-3 bg-panel text-muted">
+        <ImageOff size={28} aria-hidden="true" />
+        <p className="text-sm">Halaman {index + 1} gagal dimuat.</p>
+        <button
+          onClick={() => {
+            setState("loading");
+            setAttempt((n) => n + 1);
+          }} className="btn btn-sm btn-secondary">
+          Coba lagi
+        </button>
+      </div>
+    );
+  }
+  return (
+    <img
+      key={attempt}
+      src={src}
+      alt={`Halaman ${index + 1}`}
+      loading={index < 2 ? "eager" : "lazy"}
+      referrerPolicy="no-referrer"
+      onLoad={() => setState("done")}
+      onError={() => setState("error")}
+      className={`block w-full ${state === "loading" ? "skeleton min-h-[60vh] rounded-none" : ""}`}
+    />
+  );
+}
+
+export default function ReaderPage() {
+  const { chapterId = "" } = useParams();
+  const chapter = useChapter(chapterId);
+  const detail = useMangaDetail(chapter.data?.mangaId ?? null);
+
+  // Pindah chapter: mulai lagi dari atas.
+  useEffect(() => {
+    document.querySelector("main")?.scrollTo({ top: 0 });
+  }, [chapterId]);
+
+  const manga = detail.data;
+  const chapters = manga?.chapters ?? [];
+  const index = chapters.findIndex((c) => c.id === chapterId);
+  // Terbaru di depan: chapter sebelumnya ada di indeks berikutnya.
+  const prev = index >= 0 ? chapters[index + 1] : undefined;
+  const next = index > 0 ? chapters[index - 1] : undefined;
+  const title = (index >= 0 ? chapters[index].title : null) ?? chapter.data?.title ?? "";
+
+  useEffect(() => {
+    if (!manga || !chapter.data) return;
+    recordRead({ mangaId: manga.id, title: manga.title, posterUrl: manga.posterUrl, chapterId, chapterTitle: title });
+  }, [manga, chapter.data, chapterId, title]);
+
+  if (chapter.isPending) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-3" aria-hidden="true">
+        <div className="skeleton h-8 w-1/2 rounded-lg" />
+        <div className="skeleton h-[70vh]" />
+      </div>
+    );
+  }
+  if (chapter.isError) return <ErrorState message={chapter.error.message} onRetry={() => chapter.refetch()} />;
+
+  const nav = (
+    <div className="flex items-center gap-2">
+      {prev ? (
+        <Link to={readHref(prev.id)} className="btn btn-sm btn-secondary">
+          <ChevronLeft size={16} aria-hidden="true" /> Sebelumnya
+        </Link>
+      ) : (
+        <span className="btn btn-sm btn-secondary pointer-events-none opacity-40" aria-hidden="true">
+          <ChevronLeft size={16} /> Sebelumnya
+        </span>
+      )}
+      {manga && (
+        <Link to={mangaHref(manga.id)} className="btn btn-sm btn-ghost" aria-label="Daftar chapter" title="Daftar chapter">
+          <List size={16} aria-hidden="true" />
+        </Link>
+      )}
+      {next ? (
+        <Link to={readHref(next.id)} className="btn btn-sm btn-secondary">
+          Berikutnya <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+      ) : (
+        <span className="btn btn-sm btn-secondary pointer-events-none opacity-40" aria-hidden="true">
+          Berikutnya <ChevronRight size={16} />
+        </span>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          {manga && (
+            <Link to={mangaHref(manga.id)} className="link-quiet">
+              {manga.title}
+            </Link>
+          )}
+          <h1 className="page-title mt-1">{title}</h1>
+        </div>
+        {nav}
+      </header>
+
+      {/* Tanpa celah antar gambar: halaman webtoon menyambung. */}
+      <div className="-mx-4 mt-5 md:mx-0" key={chapterId}>
+        {chapter.data.images.map((src, i) => (
+          <Page key={src} src={src} index={i} />
+        ))}
+      </div>
+
+      <footer className="mt-8 flex flex-col items-center gap-4">
+        {next ? (
+          <Link to={readHref(next.id)} className="btn btn-primary w-full justify-center sm:w-auto">
+            Lanjut ke {next.title} <ChevronRight size={17} aria-hidden="true" />
+          </Link>
+        ) : (
+          manga && index === 0 && <p className="text-sm text-muted">Ini chapter terbaru.</p>
+        )}
+        {nav}
+      </footer>
+    </div>
+  );
+}

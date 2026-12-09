@@ -5,7 +5,13 @@ import { parseOrigin } from "./url";
 // jadi kalau domain pindah cukup ubah file itu (tanpa rilis aplikasi baru).
 const SOURCES_URL = "https://raw.githubusercontent.com/FebrielMD/animeku/main/sources.json";
 // otakudesu: sumber utama. oploverz: cadangan di halaman tonton.
-const DEFAULTS = { otakudesu: "https://otakudesu.blog", oploverz: "https://oploverz.am" };
+// komiku: detail & halaman baca manga. komikuApi: daftar & pencarian manga Komiku.
+const DEFAULTS = {
+  otakudesu: "https://otakudesu.blog",
+  oploverz: "https://oploverz.am",
+  komiku: "https://komiku.org",
+  komikuApi: "https://api.komiku.org",
+};
 type Source = keyof typeof DEFAULTS;
 const storageKey = (source: Source) => `animeku:${source}-domain`;
 
@@ -20,6 +26,8 @@ const domains = Object.fromEntries(
 export const otakudesuBaseUrl = () => domains.otakudesu;
 export const otakudesuAjaxUrl = () => `${domains.otakudesu}/wp-admin/admin-ajax.php`;
 export const oploverzBaseUrl = () => domains.oploverz;
+export const komikuBaseUrl = () => domains.komiku;
+export const komikuApiUrl = () => domains.komikuApi;
 
 // true kalau ada domain yang berubah, supaya data yang sudah dimuat diambil ulang. Gagal → tetap pakai domain sekarang.
 export async function refreshSources(): Promise<boolean> {

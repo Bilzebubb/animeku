@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQueries } from "@tanstack/react-query";
-import { ChevronRight, Play, Search, Star, X } from "lucide-react";
+import { ChevronRight, Play, Star, X } from "lucide-react";
 import AnimeCard, { Poster } from "../components/anime/AnimeCard";
 import GenreLinks from "../components/anime/GenreLinks";
 import PagedAnimeGrid, { GridSkeleton } from "../components/anime/PagedAnimeGrid";
 import { RouteLine, episodeLabel, episodeNumberOf } from "../components/anime/Route";
 import ErrorState from "../components/common/ErrorState";
+import SearchBar from "../components/common/SearchBar";
 import { timeAgo } from "../components/common/timeAgo";
 import { useHome } from "../features/anime/useHome";
 import { animeDetailQuery, useAnimeDetail } from "../features/anime/useAnimeDetail";
@@ -34,43 +35,6 @@ function Section({
       </div>
       {children}
     </section>
-  );
-}
-
-// Kotak cari di atas Beranda; kata kunci disimpan di URL (?q=) supaya hasil tetap ada saat kembali dari detail.
-function SearchBar({ query, onSearch }: { query: string; onSearch: (value: string) => void }) {
-  return (
-    <form
-      role="search"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSearch(new FormData(event.currentTarget).get("q")?.toString().trim() ?? "");
-      }}
-      className="flex max-w-2xl gap-2"
-    >
-      <label htmlFor="search-input" className="sr-only">
-        Cari judul anime
-      </label>
-      <div className="relative flex-1">
-        <Search
-          size={18}
-          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-faint"
-          aria-hidden="true"
-        />
-        <input
-          id="search-input"
-          name="q"
-          type="search"
-          defaultValue={query}
-          key={query}
-          placeholder="Cari anime, mis. One Piece"
-          className="h-11 w-full rounded-[10px] border border-line-strong bg-panel pr-3 pl-11 text-[15px] text-ink caret-accent transition-colors placeholder:text-faint hover:border-faint focus:border-accent focus-visible:outline-none"
-        />
-      </div>
-      <button type="submit" className="btn btn-primary h-11 px-5">
-        Cari
-      </button>
-    </form>
   );
 }
 
@@ -195,7 +159,7 @@ function Browse() {
           </button>
         ))}
       </div>
-      <PagedAnimeGrid query={list} page={page} onPageChange={setPage} />
+      <PagedAnimeGrid query={list} page={page} onPageChange={setPage} renderItem={(anime) => <AnimeCard anime={anime} />} />
     </Section>
   );
 }
@@ -265,7 +229,12 @@ export default function HomePage() {
   return (
     <div className="space-y-12">
       <h1 className="sr-only">Beranda</h1>
-      <SearchBar query={query} onSearch={(value) => setParams(value ? { q: value } : {})} />
+      <SearchBar
+        query={query}
+        onSearch={(value) => setParams(value ? { q: value } : {})}
+        label="Cari judul anime"
+        placeholder="Cari anime, mis. One Piece"
+      />
 
       {/* Sedang mencari: hasil menggantikan isi Beranda sampai ditutup. */}
       {query ? (

@@ -22,14 +22,14 @@ WiBilzebub gathers Indonesian fansub sources into one clean, ad-free app on ever
 
 ## Operating Context
 
-- Content is scraped inside the app (no server, nothing to host), with parsing logic ported from [wajik-anime-api](https://github.com/wajik45/wajik-anime-api) (MIT). Main source: otakudesu. Backup source and movies: oploverz.
+- Content is scraped inside the app (no server, nothing to host), with parsing logic ported from [wajik-anime-api](https://github.com/wajik45/wajik-anime-api) (MIT). Main source: otakudesu. Backup source and movies: oploverz. Manga, manhwa and manhua: Komiku (scraping approach after [manga-api](https://github.com/febryardiansyah/manga-api), MIT).
 - Source domains change often. The current domain of each source comes from `sources.json` in the public GitHub repo, so a domain move needs no app update.
 - Playback: some servers resolve to a direct MP4 played in the app's own video player (resume, progress, autoplay next); the rest are third-party embed players in a sandboxed iframe.
 - Use is leisure viewing, about equally on a phone (touch, portrait while browsing, landscape while watching) and on a laptop/PC (mouse and keyboard).
 
 ## Capabilities and Constraints
 
-- Built: Home (search, continue watching, top 10 by score, browse by genre and ongoing/completed/movies), release schedule, anime detail with episode list and related anime, watch page with server choice and a backup source, movie page, watch history, favorites with new-episode badges and system notifications (native background worker on Android), settings (preferred video quality, backup/restore, app updates).
+- Built: Home (search, continue watching, top 10 by score, browse by genre and ongoing/completed/movies), release schedule, anime detail with episode list and related anime, watch page with server choice and a backup source, movie page, watch history, favorites with new-episode badges and system notifications (native background worker on Android), manga reading (Komiku lists and search, manga detail with chapter list, vertical reader with reading history), settings (preferred video quality, backup/restore, app updates).
 - No accounts. History, favorites, watched episodes and playback progress are stored locally. Backup and restore happen through an export/import file; import merges, never replaces.
 - Progress is saved only in the app's own player; embedded players don't expose playback position.
 - Open decision: whether and when it goes open source, which depends on it staying free.
