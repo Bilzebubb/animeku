@@ -146,6 +146,6 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 
   .poster-grid {
-    @apply grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-6 md:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] md:gap-x-5;
+    @apply grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-6 md:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] md:gap-x-5 2xl:grid-cols-[repeat(auto-fill,minmax(188px,1fr))];
   }
 }

@@ -59,14 +59,14 @@ export function PosterBackdrop({
 }) {
   return (
     <div
-      className={`relative isolate -mx-4 overflow-hidden px-4 pb-2 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10 ${
+      className={`relative isolate -mx-4 px-4 pb-2 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10 ${
         flush ? "-mt-5 pt-5 md:-mt-8 md:pt-8" : "pt-6"
       }`}
     >
       {src && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_35%,transparent_95%)]"
+          className="absolute -inset-x-[100vw] inset-y-0 -z-10 [mask-image:linear-gradient(to_bottom,black_35%,transparent_95%)]"
         >
           <img
             src={src}

@@ -220,7 +220,7 @@ A dark railway-board neutral set with one vermilion main line and a seven-colour
 
 ## Layout
 
-App shell: on `md` (768px) and up, a fixed 240px sidebar on the left and a scrollable main column; below `md` the sidebar is replaced by a top header (brand + Settings) and a five-item bottom bar, both respecting safe-area insets. Main content is centred to max 1400px with side padding 16px (mobile), 32px (md) and 40px (lg); pages stack sections 48px apart.
+App shell: on `md` (768px) and up, a fixed 240px sidebar on the left and a scrollable main column; below `md` the sidebar is replaced by a top header (brand + Settings) and a five-item bottom bar, both respecting safe-area insets. Main content is centred to max 1920px (posters grow to 188px minimum from `2xl`; detail backdrops bleed to the full main column) with side padding 16px (mobile), 32px (md) and 40px (lg); pages stack sections 48px apart.
 
 Spacing runs on a 4px rhythm (4, 8, 16, 24, 32, 48). Poster grids auto-fill columns of minimum 150px (168px from md) with 16px (20px from md) column gaps and 24px row gaps, so the grid adds whole columns rather than stretching. Continue-watching cards scroll horizontally with snap on phones (85% width) and become a 2-column grid from `lg`, 3 from `2xl`. Option rows (tabs, filters, servers) scroll sideways on phones and wrap on wide screens. Episode tiles auto-fill 64px-minimum columns with 8px gaps.
 
