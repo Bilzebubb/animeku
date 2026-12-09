@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router";
-import Sidebar from "./Sidebar";
+import Sidebar, { navItems } from "./Sidebar";
+import PullToRefresh from "./PullToRefresh";
 import { MobileHeader, MobileNav } from "./MobileNav";
 import UpdateBanner from "../common/UpdateBanner";
 import { useNewEpisodeNotifications } from "../../features/library/useNewEpisodeNotifications";
@@ -47,19 +48,44 @@ function useScrollRestoration(main: RefObject<HTMLElement | null>) {
   }, [location.key]);
 }
 
+const topLevel = new Set(navItems.map((item) => item.to));
+
+// Animasi masuk halaman: maju bergeser dari kanan, Kembali dari kiri, antar-menu utama cukup memudar.
+// Dipilih sekali per pathname dan disimpan, supaya render ulang (data datang) tidak memotong animasinya.
+// Kelas hanya berlaku saat elemen halaman dibuat (key = pathname).
+function usePageTransition() {
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const page = useRef({ pathname, className: "" });
+  const from = page.current.pathname;
+  if (from !== pathname) {
+    const className =
+      topLevel.has(from) && topLevel.has(pathname)
+        ? "page-fade"
+        : navigationType === "POP"
+          ? "page-from-left"
+          : "page-from-right";
+    page.current = { pathname, className };
+  }
+  return page.current.className;
+}
+
 export default function AppLayout() {
   useNewEpisodeNotifications();
   useOpenPath();
   const main = useRef<HTMLElement>(null);
   useScrollRestoration(main);
+  const { pathname } = useLocation();
+  const transition = usePageTransition();
   return (
     <div className="flex h-full">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader />
         <UpdateBanner />
-        <main ref={main} className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pt-5 pb-10 md:px-8 md:pt-8 lg:px-10">
-          <div className="mx-auto max-w-[1920px]">
+        <main ref={main} className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-none px-4 pt-5 pb-10 md:px-8 md:pt-8 lg:px-10">
+          <PullToRefresh target={main} />
+          <div key={pathname} className={`mx-auto max-w-[1920px] ${transition}`}>
             <Outlet />
           </div>
         </main>
