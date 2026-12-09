@@ -19,12 +19,12 @@ export function InstallUpdateButton({ update }: { update: AppUpdate }) {
       <button
         onClick={install}
         disabled={state === "busy"}
-        className="rounded-lg bg-violet-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-violet-500 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-violet-300"
+        className="btn btn-sm btn-primary"
       >
         {state === "busy" ? "Memasang…" : isAndroid ? "Unduh APK" : "Perbarui"}
       </button>
       {state === "error" && (
-        <span role="alert" className="text-sm text-red-300">
+        <span role="alert" className="text-sm text-danger">
           Gagal memperbarui. Coba lagi.
         </span>
       )}
@@ -39,12 +39,12 @@ export default function UpdateBanner() {
   if (!update || hidden) return null;
 
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 bg-violet-950 px-4 py-2 text-sm md:px-6">
+    <div role="status" className="flex flex-wrap items-center gap-3 border-b border-accent/30 bg-accent-soft px-4 py-2 text-sm font-medium md:px-8 lg:px-10">
       <span className="flex-1">WiBilzebub {update.version} sudah tersedia.</span>
       <InstallUpdateButton update={update} />
       <button
         onClick={() => setHidden(true)}
-        className="rounded-lg px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-violet-300"
+        className="btn btn-sm btn-ghost"
       >
         Nanti
       </button>

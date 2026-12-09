@@ -34,6 +34,18 @@ fn show_notification<R: tauri::Runtime>(
     }
 }
 
+// Daftar favorit untuk pemeriksa episode baru di latar belakang (Android: EpisodeCheckWorker.kt membaca
+// watchlist.json di folder data aplikasi). Ditulis ke file sementara lalu di-rename supaya tidak terbaca setengah jadi.
+#[tauri::command]
+fn save_watchlist<R: tauri::Runtime>(app: tauri::AppHandle<R>, json: String) -> Result<(), String> {
+    use tauri::Manager;
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let tmp = dir.join("watchlist.json.tmp");
+    std::fs::write(&tmp, json).map_err(|e| e.to_string())?;
+    std::fs::rename(tmp, dir.join("watchlist.json")).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -53,7 +65,7 @@ pub fn run() {
             let _ = app;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![show_notification])
+        .invoke_handler(tauri::generate_handler![show_notification, save_watchlist])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

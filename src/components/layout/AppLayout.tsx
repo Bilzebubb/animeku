@@ -12,8 +12,10 @@ export default function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader />
         <UpdateBanner />
-        <main className="min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
-          <Outlet />
+        <main className="min-w-0 flex-1 overflow-y-auto px-4 pt-5 pb-10 md:px-8 md:pt-8 lg:px-10">
+          <div className="mx-auto max-w-[1400px]">
+            <Outlet />
+          </div>
         </main>
         <MobileNav />
       </div>

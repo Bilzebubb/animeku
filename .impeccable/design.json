@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: WiBilzebub",
+  "extensions": {
+    "colorMeta": {
+      "vermilion": { "role": "primary", "displayName": "Main-Line Vermilion", "canonical": "#ff5a36", "tonalRamp": ["#3a0f06", "#62190b", "#8f2611", "#c03619", "#ff5a36", "#ff8566", "#ffb29d", "#ffe1d8"] },
+      "vermilion-hover": { "role": "primary", "displayName": "Vermilion Glow", "canonical": "#ff7656" },
+      "vermilion-soft": { "role": "primary", "displayName": "Vermilion Wash", "canonical": "#ff5a3624" },
+      "on-vermilion": { "role": "primary", "displayName": "Board Black on Vermilion", "canonical": "#0d1117" },
+      "ground": { "role": "neutral", "displayName": "Night Board", "canonical": "#0d1117", "tonalRamp": ["#090c11", "#0d1117", "#151b25", "#1d2531", "#263040", "#2f3a4a", "#77838f", "#e8eef5"] },
+      "rail": { "role": "neutral", "displayName": "Rail Shadow", "canonical": "#090c11" },
+      "panel": { "role": "neutral", "displayName": "Panel Slate", "canonical": "#151b25" },
+      "raised": { "role": "neutral", "displayName": "Raised Slate", "canonical": "#1d2531" },
+      "raised-hover": { "role": "neutral", "displayName": "Raised Slate Hover", "canonical": "#263040" },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "#222b38" },
+      "line-strong": { "role": "neutral", "displayName": "Strong Hairline", "canonical": "#2f3a4a" },
+      "ink": { "role": "neutral", "displayName": "Board Ink", "canonical": "#e8eef5" },
+      "muted": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#94a1b2" },
+      "faint": { "role": "neutral", "displayName": "Faint Ink", "canonical": "#77838f" },
+      "danger": { "role": "neutral", "displayName": "Signal Red", "canonical": "#ff7b72" },
+      "danger-soft": { "role": "neutral", "displayName": "Signal Red Wash", "canonical": "#ff7b7218" },
+      "success": { "role": "neutral", "displayName": "Signal Green", "canonical": "#4fd18b" },
+      "day-senin": { "role": "secondary", "displayName": "Monday Line", "canonical": "#38b6ff" },
+      "day-selasa": { "role": "secondary", "displayName": "Tuesday Line", "canonical": "#9bd13c" },
+      "day-rabu": { "role": "secondary", "displayName": "Wednesday Line", "canonical": "#22c3b0" },
+      "day-kamis": { "role": "secondary", "displayName": "Thursday Line", "canonical": "#a58bff" },
+      "day-jumat": { "role": "secondary", "displayName": "Friday Line", "canonical": "#3ccf7a" },
+      "day-sabtu": { "role": "secondary", "displayName": "Saturday Line", "canonical": "#f7c531" },
+      "day-minggu": { "role": "secondary", "displayName": "Sunday Line", "canonical": "#ff6b9a" }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page titles." },
+      "title": { "displayName": "Title", "purpose": "Section titles." },
+      "card-title": { "displayName": "Card Title", "purpose": "Poster card titles, two-line clamp." },
+      "body": { "displayName": "Body", "purpose": "Running text and buttons (600)." },
+      "label": { "displayName": "Label", "purpose": "Metadata, hints, timestamps." },
+      "station-number": { "displayName": "Station Number", "purpose": "Episode tiles, route markers, EP tags, badges; tabular figures." }
+    },
+    "shadows": [
+      { "name": "poster-lift", "value": "0 12px 28px rgb(0 0 0 / 0.5)", "purpose": "Poster card on hover, with translateY(-4px)." },
+      { "name": "hero-poster", "value": "0 16px 40px rgb(0 0 0 / 0.55)", "purpose": "Large poster on anime and movie detail pages." },
+      { "name": "tag-float", "value": "0 2px 8px rgb(0 0 0 / 0.45)", "purpose": "EP tag and badges over poster art." },
+      { "name": "dialog", "value": "0 24px 60px rgb(0 0 0 / 0.6)", "purpose": "Modal dialog, with a 70% black backdrop." }
+    ],
+    "motion": [
+      { "name": "state-change", "value": "150ms ease (colors)", "purpose": "Buttons, chips, nav, station tiles." },
+      { "name": "poster-lift", "value": "200ms ease-out (transform, box-shadow)", "purpose": "Poster card hover." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The next action; vermilion, once per context.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg>Lanjut Ep 9</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border-radius:10px; font:600 15px/1 Barlow, system-ui, sans-serif; border:0; cursor:pointer; transition:background-color .15s; } .ds-btn-primary { background:#ff5a36; color:#0d1117; } .ds-btn-primary:hover { background:#ff7656; } .ds-btn:focus-visible { outline:2px solid #ff5a36; outline-offset:2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting actions.",
+      "html": "<button class=\"ds-btn-secondary\">Favorit</button>",
+      "css": ".ds-btn-secondary { height:40px; padding:0 16px; border-radius:10px; font:600 15px/1 Barlow, system-ui, sans-serif; background:#1d2531; color:#e8eef5; border:1px solid #2f3a4a; cursor:pointer; transition:background-color .15s; } .ds-btn-secondary:hover { background:#263040; } .ds-btn-secondary:focus-visible { outline:2px solid #ff5a36; outline-offset:2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action: outlined, filled only on hover.",
+      "html": "<button class=\"ds-btn-danger\">Hapus riwayat</button>",
+      "css": ".ds-btn-danger { height:40px; padding:0 16px; border-radius:10px; font:600 15px/1 Barlow, system-ui, sans-serif; background:transparent; color:#ff7b72; border:1px solid rgb(255 123 114 / .5); cursor:pointer; transition:background-color .15s; } .ds-btn-danger:hover { background:#ff7b7218; } .ds-btn-danger:focus-visible { outline:2px solid #ff5a36; outline-offset:2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Tabs, filters, ranges, servers; pressed inverts to ink.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Senin</button> <button class=\"ds-chip\" aria-pressed=\"false\">Selasa</button>",
+      "css": ".ds-chip { display:inline-flex; align-items:center; height:36px; padding:0 14px; border-radius:9px; border:1px solid #222b38; background:#151b25; color:#94a1b2; font:500 14px/1 Barlow, system-ui, sans-serif; cursor:pointer; transition:color .15s, border-color .15s, background-color .15s; } .ds-chip:hover { border-color:#2f3a4a; color:#e8eef5; } .ds-chip[aria-pressed=\"true\"] { background:#e8eef5; border-color:#e8eef5; color:#0d1117; } .ds-chip:focus-visible { outline:2px solid #ff5a36; outline-offset:2px; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Search field with vermilion caret and focus border.",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Cari judul anime\"></label>",
+      "css": ".ds-search { position:relative; display:block; width:320px; color:#77838f; } .ds-search svg { position:absolute; left:14px; top:13px; } .ds-search input { width:100%; height:44px; padding:0 12px 0 44px; border-radius:10px; border:1px solid #2f3a4a; background:#151b25; color:#e8eef5; caret-color:#ff5a36; font:400 15px Barlow, system-ui, sans-serif; transition:border-color .15s; } .ds-search input::placeholder { color:#77838f; } .ds-search input:hover { border-color:#77838f; } .ds-search input:focus { border-color:#ff5a36; outline:none; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Desktop sidebar on the rail tone; active item raised with a vermilion icon.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item is-active\" href=\"#\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"><path d=\"M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>Beranda</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z\"/></svg>Favorit<span class=\"ds-badge\">2</span></a></nav>",
+      "css": ".ds-nav { display:flex; flex-direction:column; gap:2px; width:216px; padding:12px; background:#090c11; } .ds-nav-item { display:flex; align-items:center; gap:12px; height:44px; padding:0 12px; border-radius:10px; color:#94a1b2; text-decoration:none; font:500 15px Barlow, system-ui, sans-serif; transition:background-color .15s, color .15s; } .ds-nav-item:hover { background:#151b25; color:#e8eef5; } .ds-nav-item.is-active { background:#1d2531; color:#e8eef5; } .ds-nav-item.is-active svg { color:#ff5a36; } .ds-nav-item:focus-visible { outline:2px solid #ff5a36; outline-offset:2px; } .ds-badge { margin-left:auto; min-width:20px; padding:0 6px; border-radius:6px; background:#ff5a36; color:#0d1117; font:700 12px/20px Barlow, sans-serif; text-align:center; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Poster Card",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "3:4 poster with neutral EP tag, title, and day-swatch metadata.",
+      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-poster\"><span class=\"ds-ep\"><b>EP</b><i>10</i></span></div><h3>Sora wa Akai Kawa no Hotori</h3><p><span class=\"ds-swatch\"></span>Rabu · 09 Des</p></a>",
+      "css": ".ds-card { display:block; width:170px; text-decoration:none; font-family:Barlow, system-ui, sans-serif; } .ds-poster { position:relative; aspect-ratio:3/4; border-radius:12px; background:linear-gradient(160deg,#2f3a4a,#1d2531); box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06); transition:transform .2s ease-out, box-shadow .2s ease-out; } .ds-card:hover .ds-poster { transform:translateY(-4px); box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06), 0 12px 28px rgb(0 0 0 / .5); } .ds-ep { position:absolute; top:8px; left:8px; display:inline-flex; overflow:hidden; border-radius:6px; font:700 12px/22px Barlow, sans-serif; box-shadow:0 2px 8px rgb(0 0 0 / .45); } .ds-ep b { background:#e8eef5; color:#0d1117; padding:0 6px; } .ds-ep i { font-style:normal; background:rgb(13 17 23 / .9); color:#e8eef5; padding:0 6px; font-variant-numeric:tabular-nums; } .ds-card h3 { margin:10px 0 0; font:600 15px/1.375 Barlow, sans-serif; color:#e8eef5; transition:color .15s; } .ds-card:hover h3 { color:#ff5a36; } .ds-card p { display:flex; align-items:center; gap:6px; margin:4px 0 0; font-size:13px; color:#94a1b2; } .ds-swatch { width:8px; height:8px; border-radius:3px; background:#22c3b0; } .ds-card:focus-visible { outline:2px solid #ff5a36; outline-offset:2px; border-radius:12px; }"
+    },
+    {
+      "name": "Route Line",
+      "kind": "custom",
+      "refersTo": "station-tile-current",
+      "description": "Two neutral previous stations, the ringed current station, and in-episode progress in vermilion.",
+      "html": "<div class=\"ds-route\"><span class=\"ds-st\">7</span><span class=\"ds-trk\"></span><span class=\"ds-st\">8</span><span class=\"ds-trk\"></span><span class=\"ds-st is-current\">9</span><span class=\"ds-rest\"><span style=\"width:30%\"></span></span></div>",
+      "css": ".ds-route { display:flex; align-items:center; width:320px; font-family:Barlow, system-ui, sans-serif; } .ds-st { display:grid; place-items:center; height:28px; min-width:36px; padding:0 6px; border-radius:6px; border:1px solid #2f3a4a; background:#1d2531; color:#94a1b2; font:700 13px Barlow, sans-serif; font-variant-numeric:tabular-nums; } .ds-st.is-current { border:2px solid #ff5a36; background:#0d1117; color:#e8eef5; box-shadow:0 0 0 3px rgb(255 90 54 / .25); } .ds-trk { flex:1; height:4px; min-width:12px; background:#2f3a4a; } .ds-rest { position:relative; flex:1.6; height:4px; min-width:32px; overflow:hidden; border-radius:0 9999px 9999px 0; background:#2f3a4a; } .ds-rest span { position:absolute; inset:0 auto 0 0; background:#ff5a36; }"
+    },
+    {
+      "name": "Station Tiles",
+      "kind": "custom",
+      "refersTo": "station-tile",
+      "description": "Episode grid; status by shape: outlined unwatched, filled watched, ringed current.",
+      "html": "<ul class=\"ds-tiles\"><li><a href=\"#\" class=\"ds-tile is-watched\">7<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M20 6 9 17l-5-5\"/></svg></a></li><li><a href=\"#\" class=\"ds-tile is-watched\">8<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M20 6 9 17l-5-5\"/></svg></a></li><li><a href=\"#\" class=\"ds-tile is-current\">9</a></li><li><a href=\"#\" class=\"ds-tile\">10</a></li><li><a href=\"#\" class=\"ds-tile\">11</a></li></ul>",
+      "css": ".ds-tiles { display:grid; grid-template-columns:repeat(5,64px); gap:8px; margin:0; padding:0; list-style:none; } .ds-tile { position:relative; display:flex; align-items:center; justify-content:center; height:48px; border-radius:10px; border:1px solid #222b38; background:#151b25; color:#e8eef5; text-decoration:none; font:700 16px Barlow, system-ui, sans-serif; font-variant-numeric:tabular-nums; transition:background-color .15s, border-color .15s; } .ds-tile:hover { border-color:#2f3a4a; background:#1d2531; } .ds-tile.is-watched { border-color:transparent; background:#ff5a3624; color:#ff5a36; } .ds-tile.is-watched:hover { background:rgb(255 90 54 / .25); } .ds-tile.is-watched svg { position:absolute; top:4px; right:4px; } .ds-tile.is-current { border:2px solid #ff5a36; background:#0d1117; box-shadow:0 0 0 3px rgb(255 90 54 / .25); } .ds-tile:focus-visible { outline:2px solid #ff5a36; outline-offset:2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night Station Board",
+    "overview": "The app reads like the departure board and line map of a Japanese railway at night. Every series is a train line; every episode is a numbered station on it. The ground is a blue-black board, panels sit one step lighter, and hairlines separate rather than shadows. Colour works as a line code, the way railway lines do: one vermilion main line carries action, the current station and progress, and seven day colours code the release schedule. Everything else is ink on dark.\n\nDensity is that of a familiar anime catalogue (poster grids, a continue-watching row, tabs), because the app must feel like the category the person already knows. The railway language lives in the places where position matters: station markers on the route line, the episode grid as station tiles, tabular numbers wherever a count or time appears. Posters supply all the colour imagery; the chrome itself stays quiet so the artwork carries the page.\n\nThe direction rejects the category default: a wall of grey posters with a single violet accent on everything.",
+    "keyCharacteristics": [
+      "Blue-black, flat, tonal layering (ground, panel, raised) with hairline borders.",
+      "Vermilion is a function, not decoration: action, current station, progress.",
+      "Rounded-square station markers with bold tabular Barlow numbers.",
+      "Episode status is read from shape (outlined, filled, ringed), not colour alone.",
+      "Day-of-week line colours appear only as small square swatches."
+    ],
+    "rules": [
+      { "name": "The Main Line Rule", "body": "Vermilion marks exactly three things: what to press next, where you are, and how far you have come. Previous stations on the route line are neutral (raised fill, muted number) because their watch status is not known there. The poster EP tag is neutral ink, not vermilion.", "section": "colors" },
+      { "name": "The Swatch Rule", "body": "Day colours appear only as small rounded squares next to a day name. They never tint text, buttons or surfaces.", "section": "colors" },
+      { "name": "The Tabular Rule", "body": "Every episode number, count, time and version uses tabular figures, so numbers line up like a timetable.", "section": "typography" },
+      { "name": "The No-Caps Rule", "body": "Text stays in sentence case. There are no uppercase labels, eyebrows or letter-spaced kickers; \"EP\" on the poster tag is the single abbreviation.", "section": "typography" },
+      { "name": "The Flat Board Rule", "body": "Panels, buttons, chips and nav never carry shadows; they separate by tone and hairline.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** reserve vermilion for the next action, the current station and progress (The Main Line Rule).",
+      "**Do** show episode status by shape: outlined, filled, ringed.",
+      "**Do** set every number in Barlow with tabular figures.",
+      "**Do** separate surfaces by tone (rail, ground, panel, raised) and 1px hairlines.",
+      "**Do** mark selected chips by inverting to ink, not by colour.",
+      "**Do** use day colours only as small rounded-square swatches beside the day name.",
+      "**Do** use the shared tokens and classes in `src/index.css` instead of raw colours."
+    ],
+    "donts": [
+      "**Don't** colour previous route stations or the poster EP tag vermilion; their status is unknown or neutral there.",
+      "**Don't** add shadows to panels, buttons, chips or navigation.",
+      "**Don't** use uppercase eyebrows, kickers or letter-spaced labels.",
+      "**Don't** use pills for buttons or chips; the shape language is rounded squares.",
+      "**Don't** fill a destructive button until hover or focus.",
+      "**Don't** introduce a second accent hue; the category's grey wall with a single violet accent is the rejected look."
+    ]
+  }
+}

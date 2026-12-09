@@ -1,5 +1,7 @@
 import { Link } from "react-router";
+import { Heart } from "lucide-react";
 import AnimeCard from "../components/anime/AnimeCard";
+import EmptyState from "../components/common/EmptyState";
 import { useLibrary } from "../features/library/store";
 import { useFavoriteUpdates } from "../features/library/useFavoriteUpdates";
 
@@ -11,17 +13,21 @@ export default function FavoritesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Favorites</h1>
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="page-title">Favorit</h1>
+        {updates.size > 0 && (
+          <span className="text-sm font-semibold text-accent tabular-nums">{updates.size} punya episode baru</span>
+        )}
+      </div>
       {favorites.length === 0 ? (
-        <p className="mt-2 text-sm text-zinc-400">
-          Belum ada favorit. Tekan "Tambah ke Favorit" di halaman anime, atau{" "}
-          <Link to="/discover" className="text-violet-300 underline hover:text-violet-200">
-            cari anime
+        <EmptyState icon={Heart} title="Belum ada favorit" className="mt-6">
+          Tekan "Tambah ke Favorit" di halaman anime untuk dapat kabar episode baru.{" "}
+          <Link to="/discover" className="font-semibold text-accent hover:text-accent-hover">
+            Jelajahi anime
           </Link>
-          .
-        </p>
+        </EmptyState>
       ) : (
-        <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-4">
+        <div className="poster-grid mt-6">
           {sorted.map((favorite) => (
             <AnimeCard
               key={favorite.animeId}

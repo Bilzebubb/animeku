@@ -3,6 +3,7 @@ import AppLayout from "./components/layout/AppLayout";
 import DiscoverPage from "./pages/DiscoverPage";
 import AnimeDetailPage from "./pages/AnimeDetailPage";
 import WatchPage from "./pages/WatchPage";
+import MoviePage from "./pages/MoviePage";
 import HistoryPage from "./pages/HistoryPage";
 import FavoritesPage from "./pages/FavoritesPage";
 import SettingsPage from "./pages/SettingsPage";
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="discover" element={<DiscoverPage />} />
         <Route path="anime/:animeId" element={<AnimeDetailPage />} />
         <Route path="watch/:episodeId" element={<WatchPage />} />
+        <Route path="movie/:slug" element={<MoviePage />} />
         <Route path="genres/:genreId" element={<GenrePage />} />
         <Route path="schedule" element={<SchedulePage />} />
         <Route path="history" element={<HistoryPage />} />

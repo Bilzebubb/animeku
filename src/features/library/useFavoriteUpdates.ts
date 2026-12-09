@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { animeDetailQuery } from "../anime/useAnimeDetail";
+import { oploverzSlug } from "../../services/api/ids";
 import { markEpisodesSeen, useLibrary } from "./store";
 
 const POLL_MS = 30 * 60 * 1000;
@@ -9,7 +10,8 @@ const POLL_MS = 30 * 60 * 1000;
 // shortcut: satu permintaan detail per favorit; kalau favorit sampai ratusan, pakai daftar ongoing/jadwal sebagai gantinya.
 // poll: periksa ulang berkala, juga saat jendela diminimalkan (dipakai pengirim notifikasi).
 export function useFavoriteUpdates(poll = false): Map<string, number> {
-  const { favorites } = useLibrary();
+  // Movie oploverz tidak punya episode baru.
+  const favorites = useLibrary().favorites.filter((favorite) => oploverzSlug(favorite.animeId) === null);
   const details = useQueries({
     queries: favorites.map((favorite) => ({
       ...animeDetailQuery(favorite.animeId),

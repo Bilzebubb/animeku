@@ -1,7 +1,6 @@
 // Port dari parser otakudesu di wajik-anime-api (MIT): https://github.com/wajik45/wajik-anime-api
 import type {
   AnimeDetail,
-  AnimeSummary,
   EpisodeDetail,
   EpisodeLink,
   Genre,
@@ -10,6 +9,7 @@ import type {
 } from "../../types/anime";
 import type { Pagination } from "./client";
 import type { AnimeListItemDto } from "./schemas";
+import { webUrl } from "./url";
 import { otakudesuBaseUrl } from "./sources";
 
 
@@ -17,18 +17,6 @@ function text(el: Element | null, pattern?: RegExp): string {
   const value = el?.textContent?.trim() ?? "";
   if (!pattern) return value;
   return value.match(pattern)?.[1]?.trim() ?? value;
-}
-
-// Alamat dari HTML sumber yang akan dimuat di iframe: hanya http(s). `javascript:` di iframe ber-allow-same-origin
-// berjalan sebagai bagian aplikasi (akses penuh ke API Tauri). Alamat relatif (`//host/...`) dilengkapi.
-export function webUrl(src: string | null | undefined): string | null {
-  if (!src) return null;
-  try {
-    const url = new URL(src, otakudesuBaseUrl());
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
-  } catch {
-    return null;
-  }
 }
 
 function lastPathSegment(href: string | null | undefined): string {
@@ -64,8 +52,10 @@ export function parseSearchResults(doc: Document): AnimeListItemDto[] {
     const link = el.querySelector("h2 a");
     const poster = el.querySelector("img");
     return {
-      // Judul hasil pencarian diberi akhiran "Subtitle Indonesia" oleh sumber.
-      title: text(link).replace(/\s+(Subtitle Indonesia|Sub Indo)$/i, ""),
+      // Judul hasil pencarian diberi akhiran "(Episode 1 – 12) Subtitle Indonesia" oleh sumber.
+      title: text(link)
+        .replace(/\s+(Subtitle Indonesia|Sub Indo)$/i, "")
+        .replace(/\s*\(Episode[^)]*\)$/i, ""),
       poster: poster?.getAttribute("data-src") || poster?.getAttribute("src") || "",
       animeId: lastPathSegment(link?.getAttribute("href")),
       otakudesuUrl: link?.getAttribute("href") ?? undefined,
@@ -73,8 +63,10 @@ export function parseSearchResults(doc: Document): AnimeListItemDto[] {
   });
 }
 
-export function ongoingPath(page: number): string {
-  return page > 1 ? `/ongoing-anime/page/${page}/` : "/ongoing-anime/";
+export type AnimeStatus = "ongoing" | "complete";
+
+export function animeListPath(status: AnimeStatus, page: number): string {
+  return page > 1 ? `/${status}-anime/page/${page}/` : `/${status}-anime/`;
 }
 
 // `block` = satu blok `.venz`. Kartu anime selesai memakai ".epztipe" untuk skor, bukan hari rilis.
@@ -195,22 +187,7 @@ export function parseAnimeDetail(doc: Document, animeId: string): AnimeDetail {
     genres: parseGenreLinks(doc.querySelectorAll(".infozingle a[href*='/genres/']")),
     synopsis: Array.from(doc.querySelectorAll(".sinopc p"), (p) => text(p)).filter(Boolean),
     episodes: episodeLinks(episodeHeader?.nextElementSibling?.querySelectorAll("li a") ?? []),
-    related: parseRelatedAnime(doc, animeId),
   };
-}
-
-function parseRelatedAnime(doc: Document, animeId: string): AnimeSummary[] {
-  return Array.from(doc.querySelectorAll(".isi-recommend-anime-series .isi-konten"), (el) => {
-    const poster = el.querySelector("img");
-    return {
-      id: lastPathSegment(el.querySelector(".isi-anime a")?.getAttribute("href")),
-      title: text(el.querySelector(".judul-anime")),
-      posterUrl: poster?.getAttribute("data-src") || poster?.getAttribute("src") || null,
-      latestEpisode: null,
-      releaseDay: null,
-      latestReleaseDate: null,
-    };
-  }).filter((anime) => anime.id && anime.title && anime.id !== animeId);
 }
 
 // Server yang tidak bisa diputar di aplikasi (dicek 30 Nov 2026):
@@ -270,7 +247,7 @@ export function parseEpisodeDetail(
   const navId = (pattern: RegExp) =>
     lastPathSegment(nav.find((a) => pattern.test(text(a)))?.getAttribute("href")) || null;
   const animeLink = nav.find((a) => a.getAttribute("href")?.includes("/anime/"));
-  const defaultStreamUrl = webUrl(doc.querySelector(".player-embed iframe")?.getAttribute("src"));
+  const defaultStreamUrl = webUrl(doc.querySelector(".player-embed iframe")?.getAttribute("src"), otakudesuBaseUrl());
 
   return {
     id: episodeId,
@@ -294,7 +271,7 @@ export function parseAjaxActions(doc: Document): { serverAction: string; nonceAc
 // Respons admin-ajax: `data` = HTML base64 berisi <iframe src="...">.
 export function parseStreamUrl(base64Html: string | undefined): string | null {
   try {
-    return webUrl(atob(base64Html ?? "").match(/<iframe[^>]+src="([^"]+)"/i)?.[1]);
+    return webUrl(atob(base64Html ?? "").match(/<iframe[^>]+src="([^"]+)"/i)?.[1], otakudesuBaseUrl());
   } catch {
     return null;
   }

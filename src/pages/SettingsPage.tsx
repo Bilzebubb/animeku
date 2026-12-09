@@ -14,8 +14,7 @@ const QUALITIES = [
 
 type Status = { kind: "success" | "error"; message: string } | null;
 
-const buttonClass =
-  "inline-flex items-center gap-2 rounded-lg bg-zinc-800 px-4 py-2 text-sm font-medium hover:bg-zinc-700 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-violet-400";
+const buttonClass = "btn btn-secondary";
 
 export default function SettingsPage() {
   const { history, favorites, preferredQuality } = useLibrary();
@@ -41,13 +40,13 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <h1 className="page-title">Pengaturan</h1>
 
-      <section className="mt-6 rounded-xl bg-zinc-900 p-5" aria-labelledby="quality-heading">
-        <h2 id="quality-heading" className="text-lg font-semibold">
+      <section className="panel mt-6 p-5 md:p-6" aria-labelledby="quality-heading">
+        <h2 id="quality-heading" className="text-lg font-bold">
           Kualitas video
         </h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <p className="mt-1 text-sm leading-relaxed text-muted">
           Server dipilih otomatis dengan kualitas ini, atau yang terdekat di bawahnya kalau tidak tersedia.
           Kamu tetap bisa ganti server di halaman tonton.
         </p>
@@ -58,7 +57,7 @@ export default function SettingsPage() {
               role="radio"
               aria-checked={preferredQuality === value}
               onClick={() => setPreferredQuality(value)}
-              className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-violet-400 aria-checked:bg-violet-600 aria-checked:text-white"
+              className="chip"
             >
               {label}
             </button>
@@ -66,15 +65,15 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-xl bg-zinc-900 p-5" aria-labelledby="backup-heading">
-        <h2 id="backup-heading" className="text-lg font-semibold">
+      <section className="panel mt-6 p-5 md:p-6" aria-labelledby="backup-heading">
+        <h2 id="backup-heading" className="text-lg font-bold">
           Backup data
         </h2>
-        <p className="mt-1 text-sm text-zinc-400">
+        <p className="mt-1 text-sm leading-relaxed text-muted">
           WiBilzebub tidak memakai akun. Riwayat dan favorit hanya tersimpan di perangkat ini. Ekspor ke
           file untuk dipindahkan ke perangkat lain, lalu impor di sana.
         </p>
-        <p className="mt-3 text-sm text-zinc-300">
+        <p className="mt-3 text-sm font-medium text-ink tabular-nums">
           Saat ini: {history.length} anime di riwayat, {favorites.length} favorit.
         </p>
 
@@ -111,25 +110,25 @@ export default function SettingsPage() {
             <Upload size={16} aria-hidden="true" /> Impor backup
           </button>
         </div>
-        <p className="mt-3 text-xs text-zinc-500">
+        <p className="mt-3 text-[13px] text-faint">
           Impor menggabungkan isi file dengan data yang sudah ada; tidak ada yang dihapus.
         </p>
 
         {status && (
           <p
             role={status.kind === "error" ? "alert" : "status"}
-            className={`mt-4 text-sm ${status.kind === "error" ? "text-red-300" : "text-emerald-300"}`}
+            className={`mt-4 text-sm ${status.kind === "error" ? "text-danger" : "text-success"}`}
           >
             {status.message}
           </p>
         )}
       </section>
 
-      <section className="mt-6 rounded-xl bg-zinc-900 p-5" aria-labelledby="update-heading">
-        <h2 id="update-heading" className="text-lg font-semibold">
+      <section className="panel mt-6 p-5 md:p-6" aria-labelledby="update-heading">
+        <h2 id="update-heading" className="text-lg font-bold">
           Pembaruan
         </h2>
-        <p className="mt-1 text-sm text-zinc-400">Versi terpasang: {APP_VERSION}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">Versi terpasang: {APP_VERSION}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3" aria-live="polite">
           <button
             disabled={appUpdate.isFetching}
@@ -141,14 +140,14 @@ export default function SettingsPage() {
           </button>
           {!appUpdate.isFetching &&
             (appUpdate.isError ? (
-              <span className="text-sm text-red-300">Tidak bisa mengecek pembaruan. Periksa koneksi internet.</span>
+              <span className="text-sm text-danger">Tidak bisa mengecek pembaruan. Periksa koneksi internet.</span>
             ) : appUpdate.data ? (
               <>
-                <span className="text-sm text-zinc-300">Versi {appUpdate.data.version} tersedia.</span>
+                <span className="text-sm text-ink">Versi {appUpdate.data.version} tersedia.</span>
                 <InstallUpdateButton update={appUpdate.data} />
               </>
             ) : (
-              appUpdate.isSuccess && <span className="text-sm text-emerald-300">Sudah versi terbaru.</span>
+              appUpdate.isSuccess && <span className="text-sm font-medium text-success">Sudah versi terbaru.</span>
             ))}
         </div>
       </section>

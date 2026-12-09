@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Heart } from "lucide-react";
+import { CalendarX, Heart } from "lucide-react";
+import { dayColor, normalizeDay as normalize } from "../components/anime/dayColor";
+import EmptyState from "../components/common/EmptyState";
 import ErrorState from "../components/common/ErrorState";
 import { useSchedule } from "../features/anime/useHome";
 import { useLibrary } from "../features/library/store";
 
 const DAYS = ["minggu", "senin", "selasa", "rabu", "kamis", "jumat", "sabtu"];
-// Sumber kadang menulis "Jum'at".
-const normalize = (day: string) => day.toLowerCase().replace(/[^a-z]/g, "");
 
 export default function SchedulePage() {
   const { data, isPending, isError, error, refetch } = useSchedule();
@@ -30,65 +30,83 @@ export default function SchedulePage() {
     }));
   const current = days.find((day) => day.day === selectedDay) ?? days[0];
 
+  const currentColor = current ? (dayColor(current.day) ?? "var(--color-muted)") : undefined;
+
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-2xl font-semibold">Release Schedule</h1>
-      <p className="mt-1 text-sm text-zinc-400">
-        Jadwal rilis episode baru tiap pekan. Ikon{" "}
-        <Heart size={12} className="inline text-rose-300" fill="currentColor" aria-hidden="true" />{" "}
-        menandai favoritmu.
+    <div className="max-w-4xl">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="page-title">Jadwal rilis</h1>
+        <button
+          onClick={() => setFavoritesOnly((value) => !value)}
+          aria-pressed={favoritesOnly}
+          className="btn btn-sm btn-ghost aria-pressed:bg-accent-soft aria-pressed:text-accent"
+        >
+          <Heart size={15} aria-hidden="true" fill={favoritesOnly ? "currentColor" : "none"} />
+          Favorit saja
+        </button>
+      </div>
+      <p className="mt-1.5 text-[15px] text-muted">
+        Episode baru tiap pekan, mulai dari hari ini. Ikon{" "}
+        <Heart size={13} className="inline align-[-2px] text-accent" fill="currentColor" aria-hidden="true" /> menandai
+        favoritmu.
       </p>
 
-      {isPending && <div className="mt-6 h-64 animate-pulse rounded-xl bg-zinc-900" aria-hidden="true" />}
+      {isPending && (
+        <div aria-hidden="true">
+          <div className="mt-6 flex gap-2">
+            {Array.from({ length: 7 }).map((_, index) => (
+              <div key={index} className="skeleton h-9 w-20" />
+            ))}
+          </div>
+          <div className="skeleton mt-4 h-72 rounded-2xl" />
+        </div>
+      )}
       {isError && <ErrorState message={error.message} onRetry={() => refetch()} />}
 
       {current && (
         <>
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            {days.map((day) => (
-              <button
-                key={day.day}
-                onClick={() => setSelectedDay(day.day)}
-                aria-pressed={day.day === current.day}
-                className="rounded-lg bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-violet-400 aria-pressed:bg-violet-600 aria-pressed:text-white"
-              >
-                {normalize(day.day) === today ? `Hari ini (${day.day})` : day.day}
-                <span className="ml-1.5 text-xs opacity-70">{day.anime.length}</span>
-              </button>
-            ))}
-            <button
-              onClick={() => setFavoritesOnly((value) => !value)}
-              aria-pressed={favoritesOnly}
-              className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-violet-400 aria-pressed:text-rose-300"
-            >
-              <Heart size={14} aria-hidden="true" fill={favoritesOnly ? "currentColor" : "none"} />
-              Favorit saja
-            </button>
+          <div className="scroll-row mt-6">
+            {days.map((day) => {
+              const pressed = day.day === current.day;
+              const color = dayColor(day.day);
+              return (
+                <button
+                  key={day.day}
+                  onClick={() => setSelectedDay(day.day)}
+                  aria-pressed={pressed}
+                  className="chip"
+                  // Hari terpilih memakai warna jalurnya sendiri.
+                  style={pressed && color ? { background: color, borderColor: color } : undefined}
+                >
+                  {!pressed && color && (
+                    <span className="size-2.5 rounded-[3px]" style={{ background: color }} aria-hidden="true" />
+                  )}
+                  {normalize(day.day) === today ? `Hari ini · ${day.day}` : day.day}
+                  <span className="text-xs font-bold tabular-nums opacity-70">{day.anime.length}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <section aria-label={`Jadwal ${current.day}`} className="mt-4 rounded-xl bg-zinc-900 p-2">
+          <section aria-label={`Jadwal ${current.day}`} className="mt-4">
             {current.anime.length === 0 ? (
-              <p className="p-2 text-sm text-zinc-400">
+              <EmptyState icon={CalendarX} title={favoritesOnly ? "Tidak ada favorit hari ini" : "Tidak ada jadwal"}>
                 {favoritesOnly
                   ? `Tidak ada anime favoritmu yang rilis hari ${current.day}.`
                   : `Tidak ada jadwal rilis hari ${current.day}.`}
-              </p>
+              </EmptyState>
             ) : (
-              <ul className="space-y-1">
+              <ul className="grid overflow-hidden rounded-2xl border border-line bg-panel sm:grid-cols-2">
                 {current.anime.map((anime) => (
-                  <li key={anime.id}>
+                  <li key={anime.id} className="-mb-px border-b border-line sm:odd:border-r">
                     <Link
                       to={`/anime/${anime.id}`}
-                      className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-violet-400"
+                      className="flex h-full items-center gap-3 px-4 py-3.5 text-[15px] font-medium transition-colors hover:bg-raised"
                     >
-                      <span className="line-clamp-1">{anime.title}</span>
+                      <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: currentColor }} aria-hidden="true" />
+                      <span className="line-clamp-2">{anime.title}</span>
                       {favoriteIds.has(anime.id) && (
-                        <Heart
-                          size={12}
-                          className="ml-auto shrink-0 text-rose-300"
-                          fill="currentColor"
-                          aria-label="Favorit"
-                        />
+                        <Heart size={14} className="ml-auto shrink-0 text-accent" fill="currentColor" aria-label="Favorit" />
                       )}
                     </Link>
                   </li>

@@ -1,24 +1,28 @@
+import { RotateCw, TriangleAlert } from "lucide-react";
+
 export default function ErrorState({
   message,
   onRetry,
+  className = "mt-6",
 }: {
   message: string;
   onRetry?: () => void;
+  className?: string;
 }) {
   return (
     <div
       role="alert"
-      className="mt-6 rounded-xl border border-red-900 bg-red-950/40 p-4"
+      className={`flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-soft p-4 ${className}`}
     >
-      <p className="text-sm text-red-200">{message}</p>
-      {onRetry && (
-        <button
-          onClick={onRetry}
-          className="mt-3 rounded-lg bg-zinc-800 px-3 py-1.5 text-sm hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-violet-400"
-        >
-          Coba lagi
-        </button>
-      )}
+      <TriangleAlert size={20} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm leading-relaxed text-ink">{message}</p>
+        {onRetry && (
+          <button onClick={onRetry} className="btn btn-sm btn-secondary mt-3">
+            <RotateCw size={14} aria-hidden="true" /> Coba lagi
+          </button>
+        )}
+      </div>
     </div>
   );
 }

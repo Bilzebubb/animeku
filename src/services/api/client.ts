@@ -6,7 +6,8 @@ export interface Pagination {
   hasPrevPage: boolean;
   nextPage: number | null;
   hasNextPage: boolean;
-  totalPages: number;
+  // null: sumber tidak memberi jumlah halaman (oploverz).
+  totalPages: number | null;
 }
 
 export class ApiError extends Error {

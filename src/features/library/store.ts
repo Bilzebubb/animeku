@@ -177,6 +177,17 @@ export function recordWatch(entry: Omit<HistoryEntry, "watchedAt">) {
   });
 }
 
+// Tandai episode sudah/belum ditonton secara manual (menu tahan episode di halaman anime).
+export function setEpisodesWatched(episodeIds: string[], watched: boolean) {
+  const ids = new Set(episodeIds);
+  save({
+    ...library,
+    watchedEpisodeIds: watched
+      ? [...new Set([...library.watchedEpisodeIds, ...episodeIds])]
+      : library.watchedEpisodeIds.filter((id) => !ids.has(id)),
+  });
+}
+
 export function removeHistory(animeId: string) {
   save({ ...library, history: library.history.filter((e) => e.animeId !== animeId) });
 }

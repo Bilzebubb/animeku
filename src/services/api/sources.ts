@@ -1,38 +1,41 @@
 import { fetch } from "@tauri-apps/plugin-http";
+import { parseOrigin } from "./url";
 
-// Domain otakudesu sering berganti. Domain terbaru dibaca dari sources.json di repo GitHub,
+// Domain sumber sering berganti. Domain terbaru dibaca dari sources.json di repo GitHub,
 // jadi kalau domain pindah cukup ubah file itu (tanpa rilis aplikasi baru).
 const SOURCES_URL = "https://raw.githubusercontent.com/FebrielMD/animeku/main/sources.json";
-const STORAGE_KEY = "animeku:otakudesu-domain";
-const DEFAULT_OTAKUDESU = "https://otakudesu.blog";
-
-// Origin https dari nilai luar (file remote / localStorage); null kalau tidak valid.
-export function parseOrigin(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" ? url.origin : null;
-  } catch {
-    return null;
-  }
-}
+// otakudesu: sumber utama. oploverz: cadangan di halaman tonton.
+const DEFAULTS = { otakudesu: "https://otakudesu.blog", oploverz: "https://oploverz.am" };
+type Source = keyof typeof DEFAULTS;
+const storageKey = (source: Source) => `animeku:${source}-domain`;
 
 // Domain dari pembaruan terakhir dipakai sejak awal, sebelum sources.json selesai diambil.
-let otakudesu = parseOrigin(localStorage.getItem(STORAGE_KEY)) ?? DEFAULT_OTAKUDESU;
+const domains = Object.fromEntries(
+  (Object.keys(DEFAULTS) as Source[]).map((source) => [
+    source,
+    parseOrigin(localStorage.getItem(storageKey(source))) ?? DEFAULTS[source],
+  ]),
+) as Record<Source, string>;
 
-export const otakudesuBaseUrl = () => otakudesu;
-export const otakudesuAjaxUrl = () => `${otakudesu}/wp-admin/admin-ajax.php`;
+export const otakudesuBaseUrl = () => domains.otakudesu;
+export const otakudesuAjaxUrl = () => `${domains.otakudesu}/wp-admin/admin-ajax.php`;
+export const oploverzBaseUrl = () => domains.oploverz;
 
-// true kalau domain berubah, supaya data yang sudah dimuat diambil ulang. Gagal → tetap pakai domain sekarang.
+// true kalau ada domain yang berubah, supaya data yang sudah dimuat diambil ulang. Gagal → tetap pakai domain sekarang.
 export async function refreshSources(): Promise<boolean> {
   try {
     const response = await fetch(SOURCES_URL);
     if (!response.ok) return false;
-    const next = parseOrigin((await response.json())?.otakudesu);
-    if (!next || next === otakudesu) return false;
-    otakudesu = next;
-    localStorage.setItem(STORAGE_KEY, next);
-    return true;
+    const remote = await response.json();
+    let changed = false;
+    for (const source of Object.keys(DEFAULTS) as Source[]) {
+      const next = parseOrigin(remote?.[source]);
+      if (!next || next === domains[source]) continue;
+      domains[source] = next;
+      localStorage.setItem(storageKey(source), next);
+      changed = true;
+    }
+    return changed;
   } catch {
     return false;
   }

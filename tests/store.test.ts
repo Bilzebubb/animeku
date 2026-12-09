@@ -7,7 +7,7 @@ const memory = new Map<string, string>();
 Object.assign(globalThis, {
   localStorage: { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => memory.set(k, v) },
 });
-const { parseLibrary, mergeLibrary } = await import("../src/features/library/store.ts");
+const { parseLibrary, mergeLibrary, setEpisodesWatched } = await import("../src/features/library/store.ts");
 
 const favorite = (animeId: string, addedAt: number) => ({
   animeId,
@@ -71,4 +71,13 @@ test("mergeLibrary menggabungkan tanpa menghapus, entri terbaru menang", () => {
   assert.deepEqual(merged.watchedEpisodeIds.sort(), ["a-1", "a-2"]);
   assert.equal(merged.progress["a-2"].position, 50);
   assert.equal(merged.preferredQuality, 480); // pengaturan perangkat ini dipertahankan
+});
+
+test("setEpisodesWatched menandai tanpa duplikat dan hanya menghapus yang diminta", () => {
+  const watched = () => JSON.parse(memory.get("animeku:library")!).watchedEpisodeIds;
+  setEpisodesWatched(["ep-1", "ep-2", "ep-3"], true);
+  setEpisodesWatched(["ep-2", "ep-3"], true);
+  assert.deepEqual(watched(), ["ep-1", "ep-2", "ep-3"]);
+  setEpisodesWatched(["ep-2"], false);
+  assert.deepEqual(watched(), ["ep-1", "ep-3"]);
 });

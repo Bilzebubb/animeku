@@ -15,7 +15,8 @@ import {
   episodePath,
   genrePath,
   genresPath,
-  ongoingPath,
+  animeListPath,
+  type AnimeStatus,
   parseGenreAnime,
   parseGenres,
   parseAjaxActions,
@@ -29,24 +30,40 @@ import {
   searchPath,
   parseStreamUrl,
 } from "./otakudesu";
-import { otakudesuAjaxUrl, otakudesuBaseUrl } from "./sources";
+import {
+  oploverzSearchPath,
+  parseOploverzEpisodes,
+  oploverzHasNextPage,
+  oploverzMoviesPath,
+  parseOploverzCards,
+  parseOploverzSeries,
+  type OploverzCard,
+  type OploverzSeries,
+  parseOploverzStreams,
+} from "./oploverz";
+import { oploverzBaseUrl, otakudesuAjaxUrl, otakudesuBaseUrl } from "./sources";
+import { normalizeTitle, seriesTitle } from "./titles";
+import { oploverzId } from "./ids";
 
 export interface PagedResult<T> {
   items: T[];
   pagination: Pagination | null;
 }
 
-export async function getOngoingAnime(
+export async function getAnimeList(
+  status: AnimeStatus,
   page = 1,
   signal?: AbortSignal,
 ): Promise<PagedResult<AnimeSummary>> {
   const doc = await fetchDocument(
-    `${otakudesuBaseUrl()}${ongoingPath(page)}`,
+    `${otakudesuBaseUrl()}${animeListPath(status, page)}`,
     signal,
   );
 
   return {
-    items: mapAnimeList(parseAnimeCards(doc.querySelector(".venz"))),
+    items: mapAnimeList(
+      parseAnimeCards(doc.querySelector(".venz"), status === "complete" ? "completed" : "ongoing"),
+    ),
     pagination: parsePagination(doc, page),
   };
 }
@@ -149,4 +166,115 @@ export async function getAnimeByGenre(
 export async function searchAnime(query: string, signal?: AbortSignal): Promise<AnimeSummary[]> {
   const doc = await fetchDocument(`${otakudesuBaseUrl()}${searchPath(query)}`, signal);
   return mapAnimeList(parseSearchResults(doc));
+}
+
+// Anime terkait (season lain, movie, OVA, spin-off): hasil pencarian judul dasar seri yang judulnya memuat judul dasar itu.
+// Pencarian sumber mencocokkan per kata ("One Piece" juga memberi "Horimiya: Piece"), jadi disaring lagi di sini.
+export async function getRelatedAnime(
+  title: string,
+  animeId: string,
+  signal?: AbortSignal,
+): Promise<AnimeSummary[]> {
+  const series = seriesTitle(title);
+  const key = normalizeTitle(series);
+  if (key.length < 3) return [];
+  const matches = (title: string) => normalizeTitle(title).includes(key);
+  const [otakudesu, oploverz] = await Promise.all([
+    searchAnime(series, signal),
+    // Movie dari oploverz; gagal → tetap tampilkan hasil otakudesu.
+    fetchDocument(`${oploverzBaseUrl()}${oploverzSearchPath(series)}`, signal)
+      .then(parseOploverzCards)
+      .catch((error) => {
+        if (signal?.aborted) throw error;
+        return [];
+      }),
+  ]);
+  const related = otakudesu.filter((anime) => anime.id !== animeId && matches(anime.title));
+  // Movie yang juga ada di otakudesu tidak ditampilkan dua kali.
+  const known = new Set(related.map((anime) => normalizeTitle(anime.title)));
+  const movies = oploverz.filter(
+    (card) => card.type === "Movie" && matches(card.title) && !known.has(normalizeTitle(card.title)),
+  );
+  return [...related, ...movies.map(oploverzSummary)];
+}
+
+const oploverzSummary = (card: OploverzCard): AnimeSummary => ({
+  id: oploverzId(card.slug),
+  title: card.title,
+  posterUrl: card.posterUrl,
+  latestEpisode: null,
+  releaseDay: null,
+  latestReleaseDate: null,
+});
+
+// Daftar movie oploverz, terbaru diperbarui di depan.
+export async function getOploverzMovies(page = 1, signal?: AbortSignal): Promise<PagedResult<AnimeSummary>> {
+  const doc = await fetchDocument(`${oploverzBaseUrl()}${oploverzMoviesPath(page)}`, signal);
+  const hasNextPage = oploverzHasNextPage(doc);
+  return {
+    items: parseOploverzCards(doc).map(oploverzSummary),
+    pagination: {
+      currentPage: page,
+      prevPage: page > 1 ? page - 1 : null,
+      hasPrevPage: page > 1,
+      nextPage: hasNextPage ? page + 1 : null,
+      hasNextPage,
+      totalPages: null,
+    },
+  };
+}
+
+// Halaman movie (atau seri) oploverz.
+export async function getOploverzMovie(slug: string, signal?: AbortSignal): Promise<OploverzSeries> {
+  const movie = parseOploverzSeries(
+    await fetchDocument(`${oploverzBaseUrl()}/anime/${encodeURIComponent(slug)}/`, signal),
+  );
+  if (!movie.title) throw new ApiError("Movie tidak ditemukan.", 404);
+  return movie;
+}
+
+// Pemutar di halaman episode oploverz. Filedon diputar langsung sebagai MP4 (tanpa iklan, progres tersimpan);
+// yang lain tetap embed. embedUrl = alamat asli, untuk nama tombol host.
+export async function getOploverzStreams(
+  episodeUrl: string,
+  signal?: AbortSignal,
+): Promise<{ embedUrl: string; source: StreamSource }[]> {
+  const embeds = parseOploverzStreams(await fetchDocument(episodeUrl, signal));
+  if (embeds.length === 0) throw new ApiError("Pemutar movie ini tidak tersedia.");
+  return Promise.all(
+    embeds.map(async (embedUrl) => {
+      if (isFiledonEmbed(embedUrl)) {
+        try {
+          const video = parseFiledonVideo(await fetchDocument(embedUrl, signal));
+          if (video) return { embedUrl, source: { kind: "video" as const, url: video } };
+        } catch (error) {
+          if (signal?.aborted) throw error;
+        }
+      }
+      return { embedUrl, source: { kind: "embed" as const, url: embedUrl } };
+    }),
+  );
+}
+
+// Episode yang sama di oploverz (cadangan kalau server otakudesu tidak bisa diputar); null kalau tidak ditemukan.
+// shortcut: anime dicocokkan dari judul yang sama persis (setelah dinormalisasi), bukan kemiripan; judul yang
+// ditulis beda antar sumber (mis. "Season 2" vs "S2") tidak ketemu. Lebih baik "tidak ditemukan" daripada anime lain.
+export async function findOploverzEpisode(
+  animeTitle: string,
+  episodeNumber: number,
+  signal?: AbortSignal,
+): Promise<{ title: string; streams: string[] } | null> {
+  const results = parseOploverzCards(
+    await fetchDocument(`${oploverzBaseUrl()}${oploverzSearchPath(animeTitle)}`, signal),
+  );
+  const anime = results.find((result) => normalizeTitle(result.title) === normalizeTitle(animeTitle));
+  if (!anime) return null;
+
+  const episode = parseOploverzEpisodes(await fetchDocument(anime.url, signal)).find(
+    (item) => item.number === episodeNumber,
+  );
+  if (!episode) return null;
+
+  const streams = parseOploverzStreams(await fetchDocument(episode.url, signal));
+  return streams.length > 0 ? { title: `${anime.title} Episode ${episodeNumber}`, streams } : null;
 }

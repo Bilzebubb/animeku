@@ -28,8 +28,6 @@ export interface AnimeDetail {
   synopsis: string[];
   // Urutan dari sumber: episode terbaru di atas.
   episodes: EpisodeLink[];
-  // "Rekomendasi anime" dari sumber.
-  related: AnimeSummary[];
 }
 
 export interface StreamServer {

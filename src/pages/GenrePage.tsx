@@ -13,7 +13,9 @@ export default function GenrePage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Genre: {title}</h1>
+      <h1 className="page-title">
+        <span className="text-muted">Genre</span> {title}
+      </h1>
       <PagedAnimeGrid
         query={anime}
         page={page}

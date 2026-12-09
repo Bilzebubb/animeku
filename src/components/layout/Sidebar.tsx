@@ -12,40 +12,47 @@ import { useFavoriteUpdates } from "../../features/library/useFavoriteUpdates";
 import { APP_VERSION } from "../../features/update/useAppUpdate";
 
 export const navItems = [
-  { to: "/", label: "Home", icon: Home, end: true },
-  { to: "/search", label: "Search", icon: Search },
-  { to: "/discover", label: "Discover Anime", icon: Compass },
-  { to: "/schedule", label: "Release Schedule", icon: CalendarDays },
-  { to: "/history", label: "Watch History", icon: History },
-  { to: "/favorites", label: "Favorites", icon: Heart },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/", label: "Beranda", icon: Home, end: true },
+  { to: "/search", label: "Cari", icon: Search },
+  { to: "/discover", label: "Jelajah", icon: Compass },
+  { to: "/schedule", label: "Jadwal rilis", icon: CalendarDays },
+  { to: "/history", label: "Riwayat", icon: History },
+  { to: "/favorites", label: "Favorit", icon: Heart },
+  { to: "/settings", label: "Pengaturan", icon: Settings },
 ];
 
-// Jumlah anime favorit yang punya episode baru, ditempel di menu Favorites.
+// Jumlah anime favorit yang punya episode baru, ditempel di menu Favorit.
 export function UpdatesBadge({ className = "" }: { className?: string }) {
   const count = useFavoriteUpdates().size;
   if (count === 0) return null;
   return (
     <span
       aria-label={`${count} anime favorit punya episode baru`}
-      className={`rounded-full bg-rose-600 px-1.5 text-[11px] font-semibold leading-4 text-white ${className}`}
+      className={`min-w-5 rounded-md bg-accent px-1.5 text-center text-xs leading-5 font-bold text-on-accent tabular-nums ${className}`}
     >
       {count}
     </span>
   );
 }
 
+// Tanda aplikasi: penanda stasiun "W" berwarna jalur.
+export function BrandMark() {
+  return (
+    <span className="grid size-8 place-items-center rounded-lg bg-accent text-base font-extrabold text-on-accent">
+      W
+    </span>
+  );
+}
+
 export default function Sidebar() {
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r border-zinc-800 bg-zinc-900/50 p-4 md:flex">
-      <Link
-        to="/"
-        className="mb-6 px-2 text-lg font-bold text-violet-400 focus-visible:outline-2 focus-visible:outline-violet-400 rounded"
-      >
+    <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-rail px-3 pt-5 pb-4 md:flex">
+      <Link to="/" className="mb-7 flex items-center gap-2.5 rounded-lg px-2 text-xl font-extrabold tracking-tight">
+        <BrandMark />
         WiBilzebub
       </Link>
 
-      <nav aria-label="Navigasi utama" className="flex flex-col gap-1">
+      <nav aria-label="Navigasi utama" className="flex flex-col gap-0.5">
         {navItems.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
@@ -53,23 +60,27 @@ export default function Sidebar() {
             end={end}
             className={({ isActive }) =>
               [
-                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                "focus-visible:outline-2 focus-visible:outline-violet-400",
-                isActive
-                  ? "bg-violet-500/15 text-violet-300"
-                  : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100",
+                "group flex h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium transition-colors duration-150",
+                isActive ? "bg-raised text-ink" : "text-muted hover:bg-panel hover:text-ink",
               ].join(" ")
             }
           >
-            <Icon size={18} aria-hidden="true" />
-            {label}
-            {to === "/favorites" && <UpdatesBadge className="ml-auto" />}
+            {({ isActive }) => (
+              <>
+                <Icon
+                  size={19}
+                  aria-hidden="true"
+                  className={isActive ? "text-accent" : undefined}
+                  strokeWidth={isActive ? 2.4 : 2}
+                />
+                {label}
+                {to === "/favorites" && <UpdatesBadge className="ml-auto" />}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
-      <div className="mt-auto px-2 text-xs font-medium text-zinc-400">
-        {APP_VERSION}
-      </div>
+      <div className="mt-auto px-3 text-xs font-medium text-faint tabular-nums">Versi {APP_VERSION}</div>
     </aside>
   );
 }
