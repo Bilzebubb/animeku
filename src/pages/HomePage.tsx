@@ -111,7 +111,7 @@ function TopTen({ items }: { items: AnimeSummary[] }) {
                       {score.toFixed(2)}
                     </span>
                   </div>
-                  <h3 className="mt-2.5 line-clamp-2 text-[15px] leading-snug font-semibold text-ink transition-colors group-hover:text-accent">
+                  <h3 className="relative mt-2.5 line-clamp-2 text-[15px] leading-snug font-semibold text-ink transition-colors group-hover:text-accent">
                     <span className="sr-only">Peringkat {index + 1}: </span>
                     {anime.title}
                   </h3>
