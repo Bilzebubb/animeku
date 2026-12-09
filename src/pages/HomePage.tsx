@@ -228,7 +228,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-12">
-      <h1 className="sr-only">Beranda</h1>
+      <h1 className="sr-only">Anime</h1>
       <SearchBar
         query={query}
         onSearch={(value) => setParams(value ? { q: value } : {})}

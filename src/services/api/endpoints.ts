@@ -319,7 +319,7 @@ export async function searchManga(query: string, signal?: AbortSignal): Promise<
 
 export async function getMangaDetail(mangaId: string, signal?: AbortSignal): Promise<MangaDetail> {
   const detail = parseMangaDetail(await fetchDocument(`${komikuBaseUrl()}${mangaPath(mangaId)}`, signal), mangaId);
-  if (detail.chapters.length === 0 && !detail.posterUrl) throw new ApiError("Manga tidak ditemukan.", 404);
+  if (detail.chapters.length === 0 && !detail.posterUrl) throw new ApiError("Komik tidak ditemukan.", 404);
   return detail;
 }
 

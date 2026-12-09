@@ -4,7 +4,7 @@ import {
   CalendarDays,
   Heart,
   History,
-  Home,
+  Tv,
   Settings,
 } from "lucide-react";
 import { useFavoriteUpdates } from "../../features/library/useFavoriteUpdates";
@@ -12,8 +12,8 @@ import { useMangaFavoriteUpdates } from "../../features/manga/useMangaFavoriteUp
 import { APP_VERSION } from "../../features/update/useAppUpdate";
 
 export const navItems = [
-  { to: "/", label: "Beranda", icon: Home, end: true },
-  { to: "/manga", label: "Manga", icon: BookOpen },
+  { to: "/", label: "Anime", icon: Tv, end: true },
+  { to: "/manga", label: "Komik", icon: BookOpen },
   { to: "/schedule", label: "Jadwal rilis", icon: CalendarDays },
   { to: "/history", label: "Riwayat", icon: History },
   { to: "/favorites", label: "Favorit", icon: Heart },

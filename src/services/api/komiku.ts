@@ -62,7 +62,9 @@ function infoRow(doc: Document, label: string): string | null {
   const row = Array.from(doc.querySelectorAll(".inftable tr")).find((tr) =>
     text(tr.querySelector("td"))?.toLowerCase().startsWith(label.toLowerCase()),
   );
-  return text(row?.querySelectorAll("td")[1]);
+  const value = text(row?.querySelectorAll("td")[1]);
+  // Komiku menulis "-" untuk isian yang kosong.
+  return value && /[\p{L}\p{N}]/u.test(value) ? value : null;
 }
 
 export function parseMangaDetail(doc: Document, mangaId: string): MangaDetail {

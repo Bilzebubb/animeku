@@ -26,7 +26,7 @@ export default function FavoritesPage() {
       </div>
       {favorites.length === 0 && mangaFavorites.length === 0 && (
         <EmptyState icon={Heart} title="Belum ada favorit" className="mt-6">
-          Tekan "Tambah ke Favorit" di halaman anime atau manga untuk dapat kabar episode dan chapter baru.{" "}
+          Tekan "Tambah ke Favorit" di halaman anime atau komik untuk dapat kabar episode dan chapter baru.{" "}
           <Link to="/" className="font-semibold text-accent hover:text-accent-hover">
             Jelajahi anime
           </Link>
@@ -55,7 +55,7 @@ export default function FavoritesPage() {
       )}
       {mangaFavorites.length > 0 && (
         <section className={both ? "mt-12" : "mt-6"}>
-          {both && <h2 className="section-title mb-4">Manga</h2>}
+          {both && <h2 className="section-title mb-4">Komik</h2>}
           <div className="poster-grid">
             {newFirst(mangaFavorites, mangaUpdates, (f) => f.mangaId).map((favorite) => (
               <MangaCard

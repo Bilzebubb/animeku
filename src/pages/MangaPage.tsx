@@ -100,7 +100,7 @@ function Browse() {
       <h2 id="browse-heading" className="section-title">
         Jelajahi
       </h2>
-      <div className="scroll-row mt-4" role="group" aria-label="Daftar manga">
+      <div className="scroll-row mt-4" role="group" aria-label="Daftar komik">
         {LISTS.map((item) => (
           <button
             key={item.kind}
@@ -120,7 +120,7 @@ function Browse() {
         page={page}
         onPageChange={setPage}
         renderItem={(manga) => <MangaCard manga={manga} />}
-        emptyTitle="Tidak ada manga yang ditemukan."
+        emptyTitle="Tidak ada komik yang ditemukan."
       />
     </section>
   );
@@ -133,13 +133,13 @@ export default function MangaPage() {
   return (
     <div className="space-y-12">
       <div>
-        <h1 className="page-title">Manga</h1>
+        <h1 className="page-title">Komik</h1>
         <p className="mt-1.5 mb-5 text-[15px] text-muted">Manga, manhwa, dan manhua bahasa Indonesia dari Komiku.</p>
         <SearchBar
           query={query}
           onSearch={(value) => setParams(value ? { q: value } : {})}
-          label="Cari judul manga"
-          placeholder="Cari manga, mis. One Piece"
+          label="Cari judul komik"
+          placeholder="Cari komik, mis. One Piece"
         />
       </div>
       {query ? (
