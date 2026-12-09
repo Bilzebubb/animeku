@@ -43,8 +43,9 @@ function EpisodeList({ episodes, watched }: { episodes: EpisodeLink[]; watched: 
   const ranges = Array.from({ length: Math.ceil(oldestFirst.length / RANGE_SIZE) }, (_, index) =>
     oldestFirst.slice(index * RANGE_SIZE, (index + 1) * RANGE_SIZE),
   );
-  // Default: rentang yang berisi episode terbaru.
-  const [rangeIndex, setRangeIndex] = useState(ranges.length - 1);
+  // null = rentang terakhir (episode terbaru), juga setelah episode baru menambah rentang.
+  const [chosenRange, setRangeIndex] = useState<number | null>(null);
+  const rangeIndex = chosenRange ?? ranges.length - 1;
   const range = ranges[rangeIndex] ?? [];
   const shown = newestFirst ? [...range].reverse() : range;
   const label = (items: EpisodeLink[], index: number) => {

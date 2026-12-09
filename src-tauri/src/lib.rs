@@ -1,9 +1,3 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
-
 // Notifikasi sistem. Windows: toast dikirim langsung, karena jalur plugin (notify-rust) membuat
 // proses keluar sendiri beberapa detik setelah toast ditutup (tauri-plugin-notification 2.8.1).
 #[tauri::command]
@@ -59,7 +53,7 @@ pub fn run() {
             let _ = app;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![greet, show_notification])
+        .invoke_handler(tauri::generate_handler![show_notification])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

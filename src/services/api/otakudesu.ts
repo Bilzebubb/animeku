@@ -19,6 +19,18 @@ function text(el: Element | null, pattern?: RegExp): string {
   return value.match(pattern)?.[1]?.trim() ?? value;
 }
 
+// Alamat dari HTML sumber yang akan dimuat di iframe: hanya http(s). `javascript:` di iframe ber-allow-same-origin
+// berjalan sebagai bagian aplikasi (akses penuh ke API Tauri). Alamat relatif (`//host/...`) dilengkapi.
+export function webUrl(src: string | null | undefined): string | null {
+  if (!src) return null;
+  try {
+    const url = new URL(src, otakudesuBaseUrl());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function lastPathSegment(href: string | null | undefined): string {
   return href?.split("/").filter(Boolean).pop() ?? "";
 }
@@ -258,7 +270,7 @@ export function parseEpisodeDetail(
   const navId = (pattern: RegExp) =>
     lastPathSegment(nav.find((a) => pattern.test(text(a)))?.getAttribute("href")) || null;
   const animeLink = nav.find((a) => a.getAttribute("href")?.includes("/anime/"));
-  const defaultStreamUrl = doc.querySelector(".player-embed iframe")?.getAttribute("src") || null;
+  const defaultStreamUrl = webUrl(doc.querySelector(".player-embed iframe")?.getAttribute("src"));
 
   return {
     id: episodeId,
@@ -282,7 +294,7 @@ export function parseAjaxActions(doc: Document): { serverAction: string; nonceAc
 // Respons admin-ajax: `data` = HTML base64 berisi <iframe src="...">.
 export function parseStreamUrl(base64Html: string | undefined): string | null {
   try {
-    return atob(base64Html ?? "").match(/<iframe[^>]+src="([^"]+)"/i)?.[1] ?? null;
+    return webUrl(atob(base64Html ?? "").match(/<iframe[^>]+src="([^"]+)"/i)?.[1]);
   } catch {
     return null;
   }

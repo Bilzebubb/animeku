@@ -90,6 +90,12 @@ function WatchContent({ episodeId }: { episodeId: string }) {
     setVideoFailed(false);
     setServer(s);
   };
+  // Mis. internet sempat putus: ambil ulang alamat video server yang sama (posisi tontonan tetap tersimpan).
+  const retryStream = () => {
+    refetchedVideo.current = false;
+    setVideoFailed(false);
+    void stream.refetch();
+  };
   // Judul & poster anime untuk riwayat; biasanya sudah ada di cache dari halaman detail.
   const { data: anime } = useAnimeDetail(data?.animeId ?? null);
 
@@ -138,14 +144,17 @@ function WatchContent({ episodeId }: { episodeId: string }) {
       <div className="mt-4 flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl bg-black">
         {server && stream.isPending ? (
           <p className="text-sm text-zinc-400">Memuat server {server.name}…</p>
-        ) : server && stream.isError ? (
-          <p className="px-6 text-center text-sm text-red-200">
-            {stream.error.message}
-          </p>
-        ) : videoFailed ? (
-          <p className="px-6 text-center text-sm text-red-200">
-            Video tidak bisa diputar. Coba server lain.
-          </p>
+        ) : server && (stream.isError || videoFailed) ? (
+          <div className="mx-6 -mt-6">
+            <ErrorState
+              message={
+                stream.isError
+                  ? stream.error.message
+                  : "Video tidak bisa diputar. Coba lagi atau pilih server lain."
+              }
+              onRetry={stream.isFetching ? undefined : retryStream}
+            />
+          </div>
         ) : source?.kind === "video" ? (
           <VideoPlayer
             key={source.url}

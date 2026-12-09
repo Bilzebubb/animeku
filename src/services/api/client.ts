@@ -22,16 +22,22 @@ export class ApiError extends Error {
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
 
+// Server yang menerima koneksi tapi tidak menjawab tidak boleh membuat layar memuat selamanya.
+const TIMEOUT_MS = 20_000;
+
 // Request lewat plugin HTTP Tauri (Rust), jadi tidak kena CORS. Scope http di src-tauri/capabilities/default.json mengizinkan semua https karena domain sumber bisa berganti lewat sources.json.
 async function send(url: string, init: RequestInit): Promise<Response> {
   let response: Response;
+  const timeout = AbortSignal.timeout(TIMEOUT_MS);
   try {
     response = await fetch(url, {
       ...init,
+      signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
       headers: { "User-Agent": USER_AGENT, ...init.headers },
     });
   } catch (error) {
     if (init.signal?.aborted) throw error;
+    if (timeout.aborted) throw new ApiError("Sumber anime tidak merespons. Coba lagi nanti.");
     throw new ApiError(
       "Tidak dapat terhubung ke sumber anime. Periksa koneksi internet.",
     );
@@ -52,7 +58,14 @@ export async function fetchDocument(
   signal?: AbortSignal,
 ): Promise<Document> {
   const response = await send(url, { signal });
-  const html = await response.text();
+  let html: string;
+  try {
+    html = await response.text();
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    // Batas waktu habis saat isi halaman masih diunduh.
+    throw new ApiError("Sumber anime tidak merespons. Coba lagi nanti.");
+  }
   if (!html.trim()) throw new ApiError("Sumber anime mengembalikan halaman kosong.");
 
   return new DOMParser().parseFromString(html, "text/html");
