@@ -3,11 +3,19 @@ import { useQueries } from "@tanstack/react-query";
 import { markChaptersSeen, useLibrary } from "../library/store";
 import { mangaDetailQuery } from "./useManga";
 
+const POLL_MS = 30 * 60 * 1000;
+
 // Jumlah chapter baru per manga favorit (mangaId -> jumlah), dari detail yang sama dengan halaman manga.
 // shortcut: satu permintaan detail per favorit, sama seperti anime; cari cara lain kalau favorit sampai ratusan.
-export function useMangaFavoriteUpdates(): Map<string, number> {
+// poll: periksa ulang berkala, juga saat jendela diminimalkan (dipakai pengirim notifikasi).
+export function useMangaFavoriteUpdates(poll = false): Map<string, number> {
   const favorites = useLibrary().mangaFavorites;
-  const details = useQueries({ queries: favorites.map((favorite) => mangaDetailQuery(favorite.mangaId)) });
+  const details = useQueries({
+    queries: favorites.map((favorite) => ({
+      ...mangaDetailQuery(favorite.mangaId),
+      ...(poll && { refetchInterval: POLL_MS, refetchIntervalInBackground: true }),
+    })),
+  });
 
   const updates = new Map<string, number>();
   const baselines: [string, number][] = [];

@@ -101,6 +101,7 @@ export default function MangaDetailPage() {
                     title: data.title,
                     posterUrl: data.posterUrl,
                     seenChapterCount: data.chapters.length,
+                    notifiedChapterCount: null,
                   })
                 }
                 aria-pressed={isFavorite}

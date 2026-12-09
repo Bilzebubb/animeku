@@ -47,6 +47,8 @@ export interface MangaFavoriteEntry {
   addedAt: number;
   // Jumlah chapter saat terakhir dilihat; di atas angka ini dihitung "baru". null = belum diketahui.
   seenChapterCount: number | null;
+  // Jumlah chapter saat notifikasi terakhir dikirim (desktop; Android mencatatnya sendiri di worker).
+  notifiedChapterCount: number | null;
 }
 
 export interface Library {
@@ -151,6 +153,7 @@ export function parseLibrary(raw: unknown): Library | null {
       posterUrl: posterOf(e.posterUrl),
       addedAt: e.addedAt as number,
       seenChapterCount: countOf(e.seenChapterCount),
+      notifiedChapterCount: countOf(e.notifiedChapterCount),
     }));
 
   return {
@@ -279,6 +282,15 @@ export function toggleMangaFavorite(entry: Omit<MangaFavoriteEntry, "addedAt">) 
     mangaFavorites: exists
       ? library.mangaFavorites.filter((e) => e.mangaId !== entry.mangaId)
       : [{ ...entry, addedAt: Date.now() }, ...library.mangaFavorites],
+  });
+}
+
+export function markChaptersNotified(counts: Map<string, number>) {
+  save({
+    ...library,
+    mangaFavorites: library.mangaFavorites.map((e) =>
+      counts.has(e.mangaId) ? { ...e, notifiedChapterCount: counts.get(e.mangaId)! } : e,
+    ),
   });
 }
 

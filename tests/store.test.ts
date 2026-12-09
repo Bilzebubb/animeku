@@ -121,7 +121,7 @@ test("favorit manga: data lama → kosong, entri rusak dibuang, jumlah chapter t
     ],
   })!;
   assert.deepEqual(parsed.mangaFavorites, [
-    { mangaId: "op", title: "One Piece", posterUrl: null, addedAt: 1, seenChapterCount: null },
+    { mangaId: "op", title: "One Piece", posterUrl: null, addedAt: 1, seenChapterCount: null, notifiedChapterCount: null },
   ]);
 });
 

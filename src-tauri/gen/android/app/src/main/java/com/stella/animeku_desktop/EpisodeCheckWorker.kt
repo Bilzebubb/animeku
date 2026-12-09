@@ -19,61 +19,91 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import org.json.JSONArray
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import java.io.File
 import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
-// Pemeriksa episode baru anime favorit di latar belakang, juga saat aplikasi tertutup.
+// Pemeriksa episode baru anime favorit dan chapter baru komik favorit di latar belakang, juga saat aplikasi tertutup.
 // Daftar favorit ditulis aplikasi ke watchlist.json (perintah save_watchlist di lib.rs, dari
-// useNewEpisodeNotifications.ts); jumlah episode yang sudah dinotifikasi dicatat di notified.json milik worker ini.
+// useNewEpisodeNotifications.ts); jumlah yang sudah dinotifikasi dicatat di notified.json milik worker ini
+// (kunci komik diberi awalan "manga:" supaya tidak bertabrakan dengan id anime).
 class EpisodeCheckWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
   override fun doWork(): Result {
     val dir = applicationContext.dataDir
     val watchlist = runCatching { JSONObject(File(dir, "watchlist.json").readText()) }.getOrNull()
       ?: return Result.success()
     // Domain terbaru dari sources.json (sama dengan sources.ts), supaya pindah domain tidak menunggu aplikasi dibuka.
-    val baseUrl = latestDomain()
-      ?: watchlist.optString("baseUrl").takeIf { it.startsWith("https://") }
-      ?: return Result.success()
-    val favorites = watchlist.optJSONArray("favorites") ?: return Result.success()
+    val sources = runCatching {
+      JSONObject(Jsoup.connect(SOURCES_URL).ignoreContentType(true).timeout(20_000).execute().body())
+    }.onFailure { Log.w(TAG, "sources.json gagal dimuat (${it.message})") }.getOrNull()
     val notifiedFile = File(dir, "notified.json")
     val previous = runCatching { JSONObject(notifiedFile.readText()) }.getOrDefault(JSONObject())
     // Hanya favorit yang masih ada yang disimpan lagi.
     val next = JSONObject()
 
-    for (i in 0 until favorites.length()) {
-      val favorite = favorites.optJSONObject(i) ?: continue
-      val animeId = favorite.optString("animeId")
-      if (animeId.isEmpty()) continue
-      // Titik awal: yang terakhir dinotifikasi, atau jumlah episode saat terakhir dilihat di aplikasi.
-      val known: Int? = when {
-        previous.has(animeId) -> previous.getInt(animeId)
-        favorite.isNull("seenEpisodeCount") -> null
-        else -> favorite.optInt("seenEpisodeCount")
+    domain(sources, "otakudesu", watchlist.optString("baseUrl"))?.let { baseUrl ->
+      check(watchlist.optJSONArray("favorites"), "animeId", "seenEpisodeCount", "", "episode", previous, next) {
+        episodeCount(baseUrl, it)
       }
-      // Gagal dimuat atau halaman tidak terbaca (0 episode): jangan ubah catatan.
-      val count = runCatching { episodeCount(baseUrl, animeId) }
-        .onFailure { Log.w(TAG, "$animeId: gagal dimuat (${it.message})") }
-        .getOrNull()
-      Log.i(TAG, "$animeId: $count episode, tercatat $known")
-      if (count == null || count == 0) {
-        known?.let { next.put(animeId, it) }
-        continue
+    }
+    domain(sources, "komiku", watchlist.optString("komikuBaseUrl"))?.let { baseUrl ->
+      check(watchlist.optJSONArray("mangaFavorites"), "mangaId", "seenChapterCount", "manga:", "chapter", previous, next) {
+        chapterCount(baseUrl, it)
       }
-      if (known != null && count > known) notify(animeId, favorite.optString("title", animeId), count - known)
-      next.put(animeId, maxOf(count, known ?: 0))
     }
     notifiedFile.writeText(next.toString())
     return Result.success()
   }
 
-  private fun latestDomain(): String? = runCatching {
-    val body = Jsoup.connect(SOURCES_URL).ignoreContentType(true).timeout(20_000).execute().body()
-    val url = java.net.URL(JSONObject(body).getString("otakudesu"))
-    if (url.protocol == "https" && url.host.isNotEmpty()) "https://${url.authority}" else null
-  }.onFailure { Log.w(TAG, "sources.json gagal dimuat (${it.message})") }.getOrNull()
+  // Satu jenis favorit: bandingkan jumlah sekarang dengan yang tercatat, kirim notifikasi kalau bertambah.
+  private fun check(
+    favorites: JSONArray?,
+    idKey: String,
+    seenKey: String,
+    prefix: String,
+    unit: String,
+    previous: JSONObject,
+    next: JSONObject,
+    countOf: (String) -> Int,
+  ) {
+    if (favorites == null) return
+    for (i in 0 until favorites.length()) {
+      val favorite = favorites.optJSONObject(i) ?: continue
+      val id = favorite.optString(idKey)
+      if (id.isEmpty()) continue
+      val key = prefix + id
+      // Titik awal: yang terakhir dinotifikasi, atau jumlah saat terakhir dilihat di aplikasi.
+      val known: Int? = when {
+        previous.has(key) -> previous.getInt(key)
+        favorite.isNull(seenKey) -> null
+        else -> favorite.optInt(seenKey)
+      }
+      // Gagal dimuat atau halaman tidak terbaca (0): jangan ubah catatan.
+      val count = runCatching { countOf(id) }
+        .onFailure { Log.w(TAG, "$key: gagal dimuat (${it.message})") }
+        .getOrNull()
+      Log.i(TAG, "$key: $count $unit, tercatat $known")
+      if (count == null || count == 0) {
+        known?.let { next.put(key, it) }
+        continue
+      }
+      if (known != null && count > known) notify(key, favorite.optString("title", id), "${count - known} $unit baru sudah rilis")
+      next.put(key, maxOf(count, known ?: 0))
+    }
+  }
+
+  // Domain dari sources.json, atau yang terakhir dipakai aplikasi kalau sources.json gagal dimuat.
+  private fun domain(sources: JSONObject?, key: String, fallback: String): String? {
+    val fromSources = sources?.optString(key)?.let { value ->
+      runCatching { java.net.URL(value) }.getOrNull()
+        ?.takeIf { it.protocol == "https" && it.host.isNotEmpty() }
+        ?.let { "https://${it.authority}" }
+    }
+    return fromSources ?: fallback.takeIf { it.startsWith("https://") }
+  }
 
   // Sama dengan parseAnimeDetail di otakudesu.ts: daftar episode (bukan batch) sesudah `.smokelister`.
   private fun episodeCount(baseUrl: String, animeId: String): Int {
@@ -88,24 +118,33 @@ class EpisodeCheckWorker(context: Context, params: WorkerParameters) : Worker(co
     return header.nextElementSibling()?.select("li a")?.size ?: 0
   }
 
+  // Sama dengan parseMangaDetail di komiku.ts: baris chapter di #Daftar_Chapter.
+  private fun chapterCount(baseUrl: String, mangaId: String): Int =
+    Jsoup.connect("$baseUrl/manga/${URLEncoder.encode(mangaId, "UTF-8")}/")
+      .userAgent(USER_AGENT)
+      .timeout(20_000)
+      .get()
+      .select("#Daftar_Chapter tr td.judulseries a")
+      .size
+
   // Izin sudah dicek di awal fungsi.
   @SuppressLint("MissingPermission")
-  private fun notify(animeId: String, title: String, newCount: Int) {
+  private fun notify(key: String, title: String, text: String) {
     val context = applicationContext
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
       ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     ) return
     val manager = NotificationManagerCompat.from(context)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-      manager.createNotificationChannel(NotificationChannel(CHANNEL, "Episode baru", NotificationManager.IMPORTANCE_DEFAULT))
+      manager.createNotificationChannel(NotificationChannel(CHANNEL, "Episode dan chapter baru", NotificationManager.IMPORTANCE_DEFAULT))
     val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
     val tap = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE)
     manager.notify(
-      animeId.hashCode(),
+      key.hashCode(),
       NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(R.mipmap.ic_launcher_foreground)
         .setContentTitle(title)
-        .setContentText(if (newCount == 1) "1 episode baru sudah rilis" else "$newCount episode baru sudah rilis")
+        .setContentText(text)
         .setContentIntent(tap)
         .setAutoCancel(true)
         .build(),
