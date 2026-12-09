@@ -8,6 +8,7 @@ import PagedAnimeGrid, { GridSkeleton } from "../components/anime/PagedAnimeGrid
 import { RouteLine, episodeLabel, episodeNumberOf } from "../components/anime/Route";
 import ErrorState from "../components/common/ErrorState";
 import SearchBar from "../components/common/SearchBar";
+import { continueClass } from "../components/common/continueClass";
 import { timeAgo } from "../components/common/timeAgo";
 import { useHome } from "../features/anime/useHome";
 import { animeDetailQuery, useAnimeDetail } from "../features/anime/useAnimeDetail";
@@ -174,7 +175,15 @@ function remaining(progress: EpisodeProgress | undefined): string | null {
 // Sudah hampir selesai ditonton (sisa < 90 detik): kartu menawarkan episode berikutnya.
 const isFinished = (progress?: EpisodeProgress) => Boolean(progress && progress.duration - progress.position < 90);
 
-function ContinueCard({ entry, progress }: { entry: HistoryEntry; progress?: EpisodeProgress }) {
+function ContinueCard({
+  entry,
+  progress,
+  className = "",
+}: {
+  entry: HistoryEntry;
+  progress?: EpisodeProgress;
+  className?: string;
+}) {
   const { watchedEpisodeIds } = useLibrary();
   // Detail dari cache yang sama dengan halaman anime; movie (oploverz) tidak punya episode berikutnya.
   const { data: detail } = useAnimeDetail(oploverzSlug(entry.animeId) ? null : entry.animeId);
@@ -186,7 +195,7 @@ function ContinueCard({ entry, progress }: { entry: HistoryEntry; progress?: Epi
   const left = remaining(progress);
 
   return (
-    <article className="panel flex w-[85%] shrink-0 snap-start overflow-hidden sm:w-[420px] lg:w-auto">
+    <article className={`panel flex min-w-0 overflow-hidden ${className}`}>
       <Link to={animeHref(entry.animeId)} tabIndex={-1} aria-hidden="true" className="w-26 shrink-0 sm:w-28">
         <Poster src={entry.posterUrl} title={entry.animeTitle} className="h-full min-h-40" />
       </Link>
@@ -198,18 +207,19 @@ function ContinueCard({ entry, progress }: { entry: HistoryEntry; progress?: Epi
         </h3>
         <p className="mt-1 text-sm text-muted">{[entry.episodeTitle, left].filter(Boolean).join(" · ")}</p>
         <RouteLine current={current} progress={progress} hasNext={nextIsNew} className="mt-auto pt-4" />
-        <div className="mt-4 flex items-center justify-end gap-3 sm:justify-between">
+        {/* Kartu sempit (3 kolom): keterangan turun ke barisnya sendiri, tidak terpotong. */}
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:justify-between">
           {nextIsNew ? (
-            <span className="truncate text-[13px] font-semibold text-accent max-sm:hidden">Ep {current! + 1} sudah keluar</span>
+            <span className="text-[13px] font-semibold text-accent max-sm:hidden">Ep {current! + 1} sudah keluar</span>
           ) : (
-            <span className="truncate text-[13px] text-faint max-sm:hidden">Ditonton {timeAgo(entry.watchedAt)}</span>
+            <span className="text-[13px] text-faint max-sm:hidden">Ditonton {timeAgo(entry.watchedAt)}</span>
           )}
           {goNext ? (
-            <Link to={watchHref(next.id)} className="btn btn-sm btn-primary">
+            <Link to={watchHref(next.id)} className="btn btn-sm btn-primary ml-auto">
               <Play size={14} fill="currentColor" aria-hidden="true" /> Tonton Ep {current! + 1}
             </Link>
           ) : (
-            <Link to={watchHref(entry.episodeId)} className="btn btn-sm btn-primary">
+            <Link to={watchHref(entry.episodeId)} className="btn btn-sm btn-primary ml-auto">
               <Play size={14} fill="currentColor" aria-hidden="true" /> Lanjut Ep {episodeLabel(entry.episodeTitle)}
             </Link>
           )}
@@ -224,7 +234,8 @@ export default function HomePage() {
   const { data, isPending, isError, error, refetch } = useHome();
   const [params, setParams] = useSearchParams();
   const query = params.get("q")?.trim() ?? "";
-  const continueWatching = history.slice(0, 6);
+  // Ponsel 1, layar sedang 2, desktop 3 (yang terbaru); sisanya lewat Riwayat.
+  const continueWatching = history.slice(0, 3);
 
   return (
     <div className="space-y-12">
@@ -250,10 +261,14 @@ export default function HomePage() {
             </Link>
           }
         >
-          {/* Ponsel: bergulir ke samping; layar lebar: kisi. */}
-          <div className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:overflow-visible 2xl:grid-cols-3">
-            {continueWatching.map((entry) => (
-<ContinueCard key={entry.animeId} entry={entry} progress={progress[entry.episodeId]} />
+          <div className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+            {continueWatching.map((entry, index) => (
+              <ContinueCard
+                key={entry.animeId}
+                entry={entry}
+                progress={progress[entry.episodeId]}
+                className={continueClass(index)}
+              />
             ))}
           </div>
         </Section>

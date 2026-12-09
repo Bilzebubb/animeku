@@ -306,6 +306,10 @@ export function markChaptersSeen(mangaId: string, chapterCount: number) {
   });
 }
 
+export function clearReading() {
+  save({ ...library, reading: [], readChapterIds: [] });
+}
+
 export function removeReading(mangaId: string) {
   save({ ...library, reading: library.reading.filter((e) => e.mangaId !== mangaId) });
 }

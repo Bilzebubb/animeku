@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { BookOpen, X } from "lucide-react";
+import { BookOpen, ChevronRight, X } from "lucide-react";
 import { Poster } from "../components/anime/AnimeCard";
 import PagedAnimeGrid, { GridSkeleton } from "../components/anime/PagedAnimeGrid";
 import ErrorState from "../components/common/ErrorState";
@@ -8,6 +8,7 @@ import SearchBar from "../components/common/SearchBar";
 import { timeAgo } from "../components/common/timeAgo";
 import MangaCard, { mangaHref, readHref } from "../components/manga/MangaCard";
 import { removeReading, useLibrary } from "../features/library/store";
+import { continueClass } from "../components/common/continueClass";
 import { useMangaList, useMangaSearch } from "../features/manga/useManga";
 import type { MangaListKind } from "../services/api/komiku";
 
@@ -23,12 +24,18 @@ function ContinueReading() {
   if (reading.length === 0) return null;
   return (
     <section aria-labelledby="reading-heading">
-      <h2 id="reading-heading" className="section-title">
-        Lanjut baca
-      </h2>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        {reading.slice(0, 8).map((entry) => (
-          <li key={entry.mangaId} className="panel flex items-center gap-3 p-2.5 pr-3">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="reading-heading" className="section-title">
+          Lanjut baca
+        </h2>
+        <Link to="/history?tab=komik" className="link-quiet">
+          Riwayat <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
+      {/* Sama dengan "Lanjutkan menonton": ponsel 1, layar sedang 2, desktop 3; sisanya lewat Riwayat. */}
+      <ul className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+        {reading.slice(0, 3).map((entry, index) => (
+          <li key={entry.mangaId} className={`panel flex items-center gap-3 p-2.5 pr-3 ${continueClass(index)}`}>
             <Link to={mangaHref(entry.mangaId)} tabIndex={-1} aria-hidden="true" className="shrink-0">
               <Poster src={entry.posterUrl} title={entry.title} className="h-20 w-14 rounded-lg" />
             </Link>

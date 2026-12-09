@@ -1,45 +1,47 @@
 import { Link } from "react-router";
-import { Heart } from "lucide-react";
+import { BookOpen, Heart } from "lucide-react";
 import AnimeCard from "../components/anime/AnimeCard";
 import EmptyState from "../components/common/EmptyState";
+import KindTabs, { useKindTab } from "../components/common/KindTabs";
 import MangaCard from "../components/manga/MangaCard";
 import { useLibrary } from "../features/library/store";
 import { useFavoriteUpdates } from "../features/library/useFavoriteUpdates";
 import { useMangaFavoriteUpdates } from "../features/manga/useMangaFavoriteUpdates";
 
+// Yang punya episode/chapter baru di depan.
 const newFirst = <T,>(items: T[], updates: Map<string, number>, id: (item: T) => string) =>
   [...items].sort((a, b) => (updates.get(id(b)) ?? 0) - (updates.get(id(a)) ?? 0));
+
+const badgeOf = (updates: Map<string, number>, id: string) =>
+  updates.has(id) ? `+${updates.get(id)} baru` : undefined;
 
 export default function FavoritesPage() {
   const { favorites, mangaFavorites } = useLibrary();
   const updates = useFavoriteUpdates();
   const mangaUpdates = useMangaFavoriteUpdates();
-  const newCount = updates.size + mangaUpdates.size;
-  // Kalau dua-duanya ada, beri judul per bagian.
-  const both = favorites.length > 0 && mangaFavorites.length > 0;
+  const [kind, setKind] = useKindTab();
 
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex min-h-10 items-center">
         <h1 className="page-title">Favorit</h1>
-        {newCount > 0 && <span className="text-sm font-semibold text-accent tabular-nums">{newCount} punya yang baru</span>}
       </div>
-      {favorites.length === 0 && mangaFavorites.length === 0 && (
-        <EmptyState icon={Heart} title="Belum ada favorit" className="mt-6">
-          Tekan "Tambah ke Favorit" di halaman anime atau komik untuk dapat kabar episode dan chapter baru.{" "}
-          <Link to="/" className="font-semibold text-accent hover:text-accent-hover">
-            Jelajahi anime
-          </Link>
-        </EmptyState>
-      )}
-      {favorites.length > 0 && (
-        <section className="mt-6">
-          {both && <h2 className="section-title mb-4">Anime</h2>}
-          <div className="poster-grid">
+      <KindTabs value={kind} onChange={setKind} badges={{ anime: updates.size, komik: mangaUpdates.size }} />
+
+      {kind === "anime" &&
+        (favorites.length === 0 ? (
+          <EmptyState icon={Heart} title="Belum ada anime favorit" className="mt-6">
+            Tekan "Tambah ke Favorit" di halaman anime untuk dapat kabar episode baru.{" "}
+            <Link to="/" className="font-semibold text-accent hover:text-accent-hover">
+              Jelajahi anime
+            </Link>
+          </EmptyState>
+        ) : (
+          <div className="poster-grid mt-6">
             {newFirst(favorites, updates, (f) => f.animeId).map((favorite) => (
               <AnimeCard
                 key={favorite.animeId}
-                badge={updates.has(favorite.animeId) ? `+${updates.get(favorite.animeId)} baru` : undefined}
+                badge={badgeOf(updates, favorite.animeId)}
                 anime={{
                   id: favorite.animeId,
                   title: favorite.title,
@@ -51,16 +53,22 @@ export default function FavoritesPage() {
               />
             ))}
           </div>
-        </section>
-      )}
-      {mangaFavorites.length > 0 && (
-        <section className={both ? "mt-12" : "mt-6"}>
-          {both && <h2 className="section-title mb-4">Komik</h2>}
-          <div className="poster-grid">
+        ))}
+
+      {kind === "komik" &&
+        (mangaFavorites.length === 0 ? (
+          <EmptyState icon={BookOpen} title="Belum ada komik favorit" className="mt-6">
+            Tekan "Tambah ke Favorit" di halaman komik untuk dapat kabar chapter baru.{" "}
+            <Link to="/manga" className="font-semibold text-accent hover:text-accent-hover">
+              Jelajahi komik
+            </Link>
+          </EmptyState>
+        ) : (
+          <div className="poster-grid mt-6">
             {newFirst(mangaFavorites, mangaUpdates, (f) => f.mangaId).map((favorite) => (
               <MangaCard
                 key={favorite.mangaId}
-                badge={mangaUpdates.has(favorite.mangaId) ? `+${mangaUpdates.get(favorite.mangaId)} baru` : undefined}
+                badge={badgeOf(mangaUpdates, favorite.mangaId)}
                 manga={{
                   id: favorite.mangaId,
                   title: favorite.title,
@@ -72,8 +80,7 @@ export default function FavoritesPage() {
               />
             ))}
           </div>
-        </section>
-      )}
+        ))}
     </div>
   );
 }
