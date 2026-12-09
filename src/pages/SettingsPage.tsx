@@ -39,10 +39,13 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <h1 className="page-title">Pengaturan</h1>
 
-      <section className="panel mt-6 p-5 md:p-6" aria-labelledby="quality-heading">
+      {/* Layar lebar: panel berdampingan, bukan satu kolom sempit di kiri. */}
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-2 2xl:grid-cols-3">
+
+      <section className="panel p-5 md:p-6" aria-labelledby="quality-heading">
         <h2 id="quality-heading" className="text-lg font-bold">
           Kualitas video
         </h2>
@@ -65,7 +68,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="panel mt-6 p-5 md:p-6" aria-labelledby="backup-heading">
+      <section className="panel p-5 md:p-6" aria-labelledby="backup-heading">
         <h2 id="backup-heading" className="text-lg font-bold">
           Backup data
         </h2>
@@ -124,7 +127,7 @@ export default function SettingsPage() {
         )}
       </section>
 
-      <section className="panel mt-6 p-5 md:p-6" aria-labelledby="update-heading">
+      <section className="panel p-5 md:p-6" aria-labelledby="update-heading">
         <h2 id="update-heading" className="text-lg font-bold">
           Pembaruan
         </h2>
@@ -151,6 +154,7 @@ export default function SettingsPage() {
             ))}
         </div>
       </section>
+      </div>
     </div>
   );
 }

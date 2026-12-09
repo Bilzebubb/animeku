@@ -29,7 +29,7 @@ WiBilzebub gathers Indonesian fansub sources into one clean, ad-free app on ever
 
 ## Capabilities and Constraints
 
-- Built: Home, search, release schedule, Discover (ongoing/completed/movies, genres), anime detail with episode list and related anime, watch page with server choice and a backup source, movie page, watch history, favorites with new-episode badges and system notifications (native background worker on Android), settings (preferred video quality, backup/restore, app updates).
+- Built: Home (search, continue watching, top 10 by score, browse by genre and ongoing/completed/movies), release schedule, anime detail with episode list and related anime, watch page with server choice and a backup source, movie page, watch history, favorites with new-episode badges and system notifications (native background worker on Android), settings (preferred video quality, backup/restore, app updates).
 - No accounts. History, favorites, watched episodes and playback progress are stored locally. Backup and restore happen through an export/import file; import merges, never replaces.
 - Progress is saved only in the app's own player; embedded players don't expose playback position.
 - Open decision: whether and when it goes open source, which depends on it staying free.

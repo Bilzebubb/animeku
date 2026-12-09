@@ -1,11 +1,9 @@
 import { Link, NavLink } from "react-router";
 import {
   CalendarDays,
-  Compass,
   Heart,
   History,
   Home,
-  Search,
   Settings,
 } from "lucide-react";
 import { useFavoriteUpdates } from "../../features/library/useFavoriteUpdates";
@@ -13,8 +11,6 @@ import { APP_VERSION } from "../../features/update/useAppUpdate";
 
 export const navItems = [
   { to: "/", label: "Beranda", icon: Home, end: true },
-  { to: "/search", label: "Cari", icon: Search },
-  { to: "/discover", label: "Jelajah", icon: Compass },
   { to: "/schedule", label: "Jadwal rilis", icon: CalendarDays },
   { to: "/history", label: "Riwayat", icon: History },
   { to: "/favorites", label: "Favorit", icon: Heart },

@@ -3,7 +3,7 @@ import { Settings } from "lucide-react";
 import { BrandMark, navItems, UpdatesBadge } from "./Sidebar";
 
 // Di layar sempit sidebar disembunyikan: menu utama pindah ke bar bawah, Pengaturan ke header.
-const bottomItems = ["/", "/search", "/schedule", "/history", "/favorites"].map(
+const bottomItems = ["/", "/schedule", "/history", "/favorites"].map(
   (to) => navItems.find((item) => item.to === to)!,
 );
 
@@ -38,7 +38,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="grid grid-cols-5 border-t border-line bg-rail pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="grid grid-cols-4 border-t border-line bg-rail pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {bottomItems.map(({ to, label, icon: Icon, end }) => (
         <NavLink

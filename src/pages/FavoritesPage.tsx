@@ -22,7 +22,7 @@ export default function FavoritesPage() {
       {favorites.length === 0 ? (
         <EmptyState icon={Heart} title="Belum ada favorit" className="mt-6">
           Tekan "Tambah ke Favorit" di halaman anime untuk dapat kabar episode baru.{" "}
-          <Link to="/discover" className="font-semibold text-accent hover:text-accent-hover">
+          <Link to="/" className="font-semibold text-accent hover:text-accent-hover">
             Jelajahi anime
           </Link>
         </EmptyState>

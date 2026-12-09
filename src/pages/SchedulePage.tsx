@@ -39,7 +39,7 @@ function ScheduleStop({
   ].filter(Boolean);
 
   return (
-    <li className="group/stop relative">
+    <li className="group/stop relative break-inside-avoid">
       {/* Jalur: garis berwarna hari itu yang menyambung antar stasiun. */}
       <span
         aria-hidden="true"
@@ -117,7 +117,7 @@ export default function SchedulePage() {
   const currentColor = current ? (dayColor(current.day) ?? "var(--color-muted)") : undefined;
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <div className="flex items-center justify-between gap-4">
         <h1 className="page-title">Jadwal rilis</h1>
         <button
@@ -189,7 +189,8 @@ export default function SchedulePage() {
                   : `Tidak ada jadwal rilis hari ${current.day}.`}
               </EmptyState>
             ) : (
-              <ol className="py-2">
+              // Layar lebar: jalur dibagi ke beberapa kolom (dibaca dari atas ke bawah, lalu kolom berikutnya).
+              <ol className="py-2 xl:columns-2 xl:gap-0 2xl:columns-3">
                 {current.anime.map((anime) => (
                   <ScheduleStop
                     key={anime.id}

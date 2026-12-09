@@ -18,7 +18,7 @@ export default function HistoryPage() {
   const [confirmingClear, setConfirmingClear] = useState(false);
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <div className="flex min-h-10 flex-wrap items-center justify-between gap-4">
         <h1 className="page-title">Riwayat</h1>
         {/* Aksi merusak dipisah dari daftar dan perlu konfirmasi. */}
@@ -51,11 +51,11 @@ export default function HistoryPage() {
           Episode yang kamu tonton akan muncul di sini, lengkap dengan posisi terakhirnya.
         </EmptyState>
       ) : (
-        <ul className="mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
+        <ul className="mt-6 grid gap-3 xl:grid-cols-2 min-[2200px]:grid-cols-3">
           {history.map((entry) => {
             const saved = progress[entry.episodeId];
             return (
-              <li key={entry.animeId} className="flex items-center gap-3 p-3 sm:gap-4 sm:pr-4 transition-colors hover:bg-raised/50">
+              <li key={entry.animeId} className="panel flex items-center gap-3 p-3 transition-colors hover:bg-raised/50 sm:gap-4 sm:pr-4">
                 <Link to={animeHref(entry.animeId)} tabIndex={-1} aria-hidden="true" className="shrink-0">
                   <Poster src={entry.posterUrl} title={entry.animeTitle} className="h-24 w-16 rounded-lg sm:w-[68px]" />
                 </Link>

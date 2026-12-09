@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 import AnimeCard from "./AnimeCard";
@@ -21,8 +21,28 @@ export function GridSkeleton({ count = 12, className = "mt-6" }: { count?: numbe
   );
 }
 
-// Kisi anime berhalaman (Jelajah, Genre): status memuat / error / kosong + paginasi.
-export default function PagedAnimeGrid({
+// Kisi anime berhalaman (Beranda, Genre): status memuat / error / kosong + paginasi.
+export default function PagedAnimeGrid(props: {
+  query: UseQueryResult<PagedResult<AnimeSummary>>;
+  page: number;
+  onPageChange: (page: number) => void;
+}) {
+  // Ganti halaman → gulir ke awal kisi ini (bukan ke atas <main>: di Beranda kisi ada di bawah bagian lain).
+  const top = useRef<HTMLDivElement>(null);
+  const shownPage = useRef(props.page);
+  useEffect(() => {
+    if (shownPage.current === props.page) return;
+    shownPage.current = props.page;
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [props.page]);
+  return (
+    <div ref={top} className="scroll-mt-6">
+      <GridBody {...props} />
+    </div>
+  );
+}
+
+function GridBody({
   query,
   page,
   onPageChange,
@@ -32,10 +52,6 @@ export default function PagedAnimeGrid({
   onPageChange: (page: number) => void;
 }) {
   const { data, isPending, isError, error, refetch, isFetching } = query;
-
-  useEffect(() => {
-    document.querySelector("main")?.scrollTo({ top: 0, behavior: "smooth" });
-  }, [page]);
 
   if (isPending) return <GridSkeleton />;
   if (isError) return <ErrorState message={error.message} onRetry={() => refetch()} />;
