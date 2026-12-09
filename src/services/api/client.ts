@@ -72,6 +72,16 @@ export async function fetchDocument(
   return new DOMParser().parseFromString(html, "text/html");
 }
 
+export async function fetchJson<T>(url: string, headers: Record<string, string>, signal?: AbortSignal): Promise<T> {
+  const response = await send(url, { headers, signal });
+  try {
+    return (await response.json()) as T;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new ApiError("Respons bukan JSON yang valid.");
+  }
+}
+
 // POST form ala admin-ajax WordPress; Origin dan Referer wajib dikirim agar sumber menerima request.
 export async function postForm<T>(
   url: string,

@@ -22,7 +22,7 @@ WiBilzebub gathers Indonesian fansub sources into one clean, ad-free app on ever
 
 ## Operating Context
 
-- Content is scraped inside the app (no server, nothing to host), with parsing logic ported from [wajik-anime-api](https://github.com/wajik45/wajik-anime-api) (MIT). Main source: otakudesu. Backup source and movies: oploverz. Manga, manhwa and manhua: Komiku (scraping approach after [manga-api](https://github.com/febryardiansyah/manga-api), MIT).
+- Content is scraped inside the app (no server, nothing to host), with parsing logic ported from [wajik-anime-api](https://github.com/wajik45/wajik-anime-api) (MIT). Main source: otakudesu. Backup source and movies: oploverz. Search also asks Kitsu (public anime/manga database) for official English/Japanese/romaji titles, so typos and other-language titles still find the show. Manga, manhwa and manhua: Komiku (scraping approach after [manga-api](https://github.com/febryardiansyah/manga-api), MIT).
 - Source domains change often. The current domain of each source comes from `sources.json` in the public GitHub repo, so a domain move needs no app update.
 - Playback: some servers resolve to a direct MP4 played in the app's own video player (resume, progress, autoplay next); the rest are third-party embed players in a sandboxed iframe.
 - Use is leisure viewing, about equally on a phone (touch, portrait while browsing, landscape while watching) and on a laptop/PC (mouse and keyboard).

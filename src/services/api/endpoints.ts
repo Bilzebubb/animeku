@@ -42,7 +42,8 @@ import {
   parseOploverzStreams,
 } from "./oploverz";
 import { komikuApiUrl, komikuBaseUrl, oploverzBaseUrl, otakudesuAjaxUrl, otakudesuBaseUrl } from "./sources";
-import { normalizeTitle, seriesTitle } from "./titles";
+import { normalizeTitle, rankByTitle, searchTerms, seriesTitle } from "./titles";
+import { kitsuTitles } from "./kitsu";
 import { oploverzId } from "./ids";
 import type { ChapterPages, MangaDetail, MangaSummary } from "../../types/manga";
 import {
@@ -175,9 +176,33 @@ export async function getAnimeByGenre(
   return { items: mapAnimeList(parseGenreAnime(doc)), pagination: parsePagination(doc, page) };
 }
 
+// Pencarian yang memaafkan typo dan judul Inggris/Jepang: kata kunci dicari langsung di sumber, sementara Kitsu
+// memberi judul resminya; judul-judul itu dicari lagi di sumber, lalu semua hasil diurutkan menurut kemiripan.
+// Kitsu atau pencarian tambahan yang gagal tidak menggagalkan pencarian langsung.
+async function searchWithTitles<T extends { id: string; title: string }>(
+  query: string,
+  kind: "anime" | "manga",
+  search: (term: string) => Promise<T[]>,
+  signal?: AbortSignal,
+): Promise<T[]> {
+  const quiet = <R,>(promise: Promise<R[]>) =>
+    promise.catch((error) => {
+      if (signal?.aborted) throw error;
+      return [] as R[];
+    });
+  const [direct, groups] = await Promise.all([search(query), quiet(kitsuTitles(query, kind, signal))]);
+  const more = await Promise.all(searchTerms(query, groups.flat()).map((term) => quiet(search(term))));
+  // Patokan urutan: kata kunci dan judul hasil Kitsu teratas saja; hasil Kitsu lain hanya ikut dicari.
+  return rankByTitle([direct, ...more], [query, ...(groups[0] ?? [])]);
+}
+
 export async function searchAnime(query: string, signal?: AbortSignal): Promise<AnimeSummary[]> {
-  const doc = await fetchDocument(`${otakudesuBaseUrl()}${searchPath(query)}`, signal);
-  return mapAnimeList(parseSearchResults(doc));
+  return searchWithTitles(
+    query,
+    "anime",
+    async (term) => mapAnimeList(parseSearchResults(await fetchDocument(`${otakudesuBaseUrl()}${searchPath(term)}`, signal))),
+    signal,
+  );
 }
 
 // Anime terkait (season lain, movie, OVA, spin-off): hasil pencarian judul dasar seri yang judulnya memuat judul dasar itu.
@@ -314,7 +339,12 @@ export async function getMangaList(
 }
 
 export async function searchManga(query: string, signal?: AbortSignal): Promise<MangaSummary[]> {
-  return parseMangaCards(await fetchDocument(`${komikuApiUrl()}${mangaSearchPath(query)}`, signal));
+  return searchWithTitles(
+    query,
+    "manga",
+    async (term) => parseMangaCards(await fetchDocument(`${komikuApiUrl()}${mangaSearchPath(term)}`, signal)),
+    signal,
+  );
 }
 
 export async function getMangaDetail(mangaId: string, signal?: AbortSignal): Promise<MangaDetail> {
