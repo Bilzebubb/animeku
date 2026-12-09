@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router";
 import Sidebar, { navItems } from "./Sidebar";
 import PullToRefresh from "./PullToRefresh";
-import { MobileHeader, MobileNav } from "./MobileNav";
+import { MobileHeader, MobileNav, useSwipeTabs } from "./MobileNav";
 import UpdateBanner from "../common/UpdateBanner";
 import { useNewEpisodeNotifications } from "../../features/library/useNewEpisodeNotifications";
 import { useOpenPath } from "../../features/library/useOpenPath";
@@ -54,14 +54,19 @@ const topLevel = new Set(navItems.map((item) => item.to));
 // Dipilih sekali per pathname dan disimpan, supaya render ulang (data datang) tidak memotong animasinya.
 // Kelas hanya berlaku saat elemen halaman dibuat (key = pathname).
 function usePageTransition() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const swipe = (state as { swipe?: string } | null)?.swipe;
   const navigationType = useNavigationType();
   const page = useRef({ pathname, className: "" });
   const from = page.current.pathname;
   if (from !== pathname) {
     const className =
-      topLevel.has(from) && topLevel.has(pathname)
-        ? "page-fade"
+      swipe === "next"
+        ? "page-from-right"
+        : swipe === "previous"
+          ? "page-from-left"
+          : topLevel.has(from) && topLevel.has(pathname)
+            ? "page-fade"
         : navigationType === "POP"
           ? "page-from-left"
           : "page-from-right";
@@ -75,6 +80,7 @@ export default function AppLayout() {
   useOpenPath();
   const main = useRef<HTMLElement>(null);
   useScrollRestoration(main);
+  useSwipeTabs(main);
   const { pathname } = useLocation();
   const transition = usePageTransition();
   return (

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { Link, NavLink } from "react-router";
+import { useEffect, useRef, type RefObject } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { Settings } from "lucide-react";
 import { BrandMark, navItems, UpdatesBadge, useNavActive } from "./Sidebar";
 
@@ -7,6 +7,68 @@ import { BrandMark, navItems, UpdatesBadge, useNavActive } from "./Sidebar";
 const bottomItems = ["/", "/manga", "/schedule", "/history", "/favorites"].map(
   (to) => navItems.find((item) => item.to === to)!,
 );
+
+// Geser ke kiri/kanan di halaman tab bawah (layar sempit) membuka tab berikutnya/sebelumnya.
+// Tidak berlaku di halaman lain, dari tepi layar (gestur Kembali sistem), atau di dalam baris yang bisa digulir ke samping.
+export function useSwipeTabs(target: RefObject<HTMLElement | null>) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const current = useRef(pathname);
+  current.current = pathname;
+
+  useEffect(() => {
+    const element = target.current;
+    if (!element) return;
+    const narrow = window.matchMedia("(max-width: 767px)");
+    let start: { x: number; y: number; time: number } | null = null;
+
+    const scrollsSideways = (node: EventTarget | null) => {
+      for (let el = node instanceof Element ? node : null; el && el !== element; el = el.parentElement) {
+        const overflow = getComputedStyle(el).overflowX;
+        if ((overflow === "auto" || overflow === "scroll") && el.scrollWidth > el.clientWidth) return true;
+        if (el.matches("input, textarea, video, iframe, dialog")) return true;
+      }
+      return false;
+    };
+    const onStart = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      const edge = 24;
+      start =
+        narrow.matches &&
+        e.touches.length === 1 &&
+        touch.clientX > edge &&
+        touch.clientX < window.innerWidth - edge &&
+        !scrollsSideways(e.target)
+          ? { x: touch.clientX, y: touch.clientY, time: e.timeStamp }
+          : null;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (e.touches.length > 1) start = null;
+    };
+    const onEnd = (e: TouchEvent) => {
+      if (!start) return;
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      const quick = e.timeStamp - start.time < 700;
+      start = null;
+      if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+      const index = bottomItems.findIndex((item) => item.to === current.current);
+      const next = bottomItems[index + (dx < 0 ? 1 : -1)];
+      if (index < 0 || !next) return;
+      navigate(next.to, { state: { swipe: dx < 0 ? "next" : "previous" } });
+    };
+
+    element.addEventListener("touchstart", onStart, { passive: true });
+    element.addEventListener("touchmove", onMove, { passive: true });
+    element.addEventListener("touchend", onEnd);
+    return () => {
+      element.removeEventListener("touchstart", onStart);
+      element.removeEventListener("touchmove", onMove);
+      element.removeEventListener("touchend", onEnd);
+    };
+  }, [target, navigate]);
+}
 
 // Label pendek supaya muat di bar bawah.
 const shortLabels: Record<string, string> = {
