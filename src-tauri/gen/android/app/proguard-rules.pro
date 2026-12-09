@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# WorkManager membuat database Room dan worker (EpisodeCheckWorker) lewat refleksi.
+# Tanpa ini R8 membuang konstruktornya dan APK rilis crash saat dibuka
+# (NoSuchMethodException: WorkDatabase_Impl.<init>).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }
