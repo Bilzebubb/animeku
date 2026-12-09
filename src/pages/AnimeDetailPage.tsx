@@ -1,11 +1,12 @@
 import { useEffect } from "react";
 import { Link, useParams } from "react-router";
 import { Heart, Play, Star } from "lucide-react";
-import AnimeCard, { Poster } from "../components/anime/AnimeCard";
+import AnimeCard, { Poster, PosterBackdrop } from "../components/anime/AnimeCard";
 import EpisodeList from "../components/anime/EpisodeList";
 import GenreLinks from "../components/anime/GenreLinks";
 import { episodeLabel } from "../components/anime/Route";
 import ErrorState from "../components/common/ErrorState";
+import { formatDuration, formatStatus } from "../services/api/sourceText";
 import { useAnimeDetail, useRelatedAnime } from "../features/anime/useAnimeDetail";
 import { markEpisodesSeen, toggleFavorite, useLibrary } from "../features/library/store";
 
@@ -70,31 +71,16 @@ function AnimeDetailContent({ animeId }: { animeId: string }) {
   const watchedCount = data.episodes.filter((e) => watched.has(e.id)).length;
   const meta = [
     data.type,
-    data.status,
+    data.status && formatStatus(data.status),
     // Sumber menulis "Unknown" kalau jumlah episode belum diketahui.
     data.totalEpisodes && /\d/.test(data.totalEpisodes) && `${data.totalEpisodes} episode`,
-    data.duration?.replace(/\s*min\.?\s*per\s*ep\.?/i, " mnt/ep"),
+    data.duration && formatDuration(data.duration),
   ].filter(Boolean);
 
   return (
     <div>
       {/* Warna poster sendiri jadi latar kepala halaman. */}
-      <div className="relative isolate -mx-4 -mt-5 overflow-hidden px-4 pt-5 pb-2 md:-mx-8 md:-mt-8 md:px-8 md:pt-8 lg:-mx-10 lg:px-10">
-        {data.posterUrl && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_35%,transparent_95%)]"
-          >
-            <img
-              src={data.posterUrl}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="h-full w-full scale-110 object-cover opacity-35 blur-3xl saturate-150"
-            />
-            <div className="absolute inset-0 bg-linear-to-b from-ground/30 via-ground/80 via-60% to-ground to-95%" />
-          </div>
-        )}
-
+      <PosterBackdrop src={data.posterUrl}>
         <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
           <Poster
             src={data.posterUrl}
@@ -160,7 +146,7 @@ function AnimeDetailContent({ animeId }: { animeId: string }) {
             </div>
           </div>
         </div>
-      </div>
+      </PosterBackdrop>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-12">
         {data.synopsis.length > 0 && (

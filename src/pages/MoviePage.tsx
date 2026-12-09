@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { useParams } from "react-router";
 import { Heart, Play } from "lucide-react";
-import { Poster } from "../components/anime/AnimeCard";
+import { Poster, PosterBackdrop } from "../components/anime/AnimeCard";
+import { formatDuration, formatStatus } from "../services/api/sourceText";
 import EmbedPlayer, { HostButtons } from "../components/anime/EmbedPlayer";
 import VideoPlayer from "../components/anime/VideoPlayer";
 import GenreLinks from "../components/anime/GenreLinks";
@@ -39,7 +40,9 @@ function MovieContent({ slug }: { slug: string }) {
   const isFavorite = library.favorites.some((e) => e.animeId === id);
   const watchedBefore = library.history.some((e) => e.animeId === id);
   const value = (label: string) => data.info.find((row) => row.label === label)?.value;
-  const meta = [value("Type"), value("Status"), value("Duration")].filter(Boolean);
+  const status = value("Status");
+  const duration = value("Duration");
+  const meta = [value("Type"), status && formatStatus(status), duration && formatDuration(duration, false)].filter(Boolean);
   const credits = [value("Studio"), value("Season")].filter(Boolean);
   // Halaman genre memakai otakudesu: hanya genre yang juga ada di sana (selama daftarnya belum dimuat, semua).
   const genres = data.genres.filter(
@@ -54,7 +57,7 @@ function MovieContent({ slug }: { slug: string }) {
   return (
     <div className="max-w-5xl">
       {hostIndex !== null && (
-        <section className="mb-8" aria-label="Pemutar">
+        <section aria-label="Pemutar">
           <div className="-mx-4 flex aspect-video items-center justify-center overflow-hidden bg-black md:mx-0 md:rounded-2xl md:ring-1 md:ring-line">
             {streams.isPending ? (
               <p className="text-sm text-muted">Memuat pemutar…</p>
@@ -101,7 +104,8 @@ function MovieContent({ slug }: { slug: string }) {
         </section>
       )}
 
-      <div className="flex flex-col gap-6 sm:flex-row">
+      <PosterBackdrop src={data.posterUrl} flush={hostIndex === null}>
+        <div className="flex flex-col gap-6 sm:flex-row sm:gap-8">
         <Poster
           src={data.posterUrl}
           title={data.title}
@@ -144,6 +148,7 @@ function MovieContent({ slug }: { slug: string }) {
           {!data.episodeUrl && <p className="mt-3 text-sm text-muted">Video movie ini belum tersedia.</p>}
         </div>
       </div>
+      </PosterBackdrop>
 
       {data.synopsis.length > 0 && (
         <section className="mt-8">

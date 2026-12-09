@@ -32,9 +32,9 @@ export function RouteLine({
     <div className={`flex items-center ${className}`} aria-hidden="true">
       {stations.map((n) => (
         <div key={n} className="flex flex-1 items-center first:flex-none">
-          {n !== stations[0] && <span className="h-1 min-w-3 flex-1 bg-line-strong" />}
+          {n !== stations[0] && <span className="h-1 min-w-2 flex-1 bg-line-strong" />}
           <span
-            className={`grid h-7 min-w-9 place-items-center rounded-md px-1.5 text-[13px] font-bold tabular-nums ${
+            className={`grid h-7 min-w-8 place-items-center rounded-md px-1.5 text-[13px] font-bold tabular-nums ${
               n === current
                 ? "border-2 border-accent bg-ground text-ink ring-3 ring-accent/25"
                 : "border border-line-strong bg-raised text-muted"
@@ -45,11 +45,11 @@ export function RouteLine({
         </div>
       ))}
       {/* Sisa jalur: bagian terang = progres di episode sekarang. */}
-      <span className="relative h-1 min-w-8 flex-[1.6] overflow-hidden rounded-r-full bg-line-strong">
-        <span className="absolute inset-y-0 left-0 bg-accent" style={{ width: `${percent}%` }} />
+      <span className="relative h-1 min-w-6 flex-[1.6] overflow-hidden rounded-r-full bg-line-strong">
+        <span className="route-fill absolute inset-y-0 left-0 bg-accent" style={{ width: `${percent}%` }} />
       </span>
       {hasNext && current !== null && (
-        <span className="grid h-7 min-w-9 place-items-center rounded-md border-2 border-dashed border-accent px-1.5 text-[13px] font-bold text-accent tabular-nums">
+        <span className="grid h-7 min-w-8 place-items-center rounded-md border-2 border-dashed border-accent px-1.5 text-[13px] font-bold text-accent tabular-nums">
           {current + 1}
         </span>
       )}

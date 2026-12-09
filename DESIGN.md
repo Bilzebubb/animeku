@@ -33,11 +33,22 @@ typography:
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.01em"
+  display:
+    fontFamily: "Barlow, system-ui, Segoe UI, sans-serif"
+    fontSize: "34px"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.01em"
   title:
     fontFamily: "Barlow, system-ui, Segoe UI, sans-serif"
     fontSize: "20px"
     fontWeight: 700
     lineHeight: 1.25
+  continue-title:
+    fontFamily: "Barlow, system-ui, Segoe UI, sans-serif"
+    fontSize: "17px"
+    fontWeight: 700
+    lineHeight: 1.375
   card-title:
     fontFamily: "Barlow, system-ui, Segoe UI, sans-serif"
     fontSize: "15px"
@@ -53,6 +64,11 @@ typography:
     fontSize: "13px"
     fontWeight: 500
     lineHeight: 1.4
+  nav-label:
+    fontFamily: "Barlow, system-ui, Segoe UI, sans-serif"
+    fontSize: "11px"
+    fontWeight: 600
+    lineHeight: 1.2
   station-number:
     fontFamily: "Barlow, system-ui, Segoe UI, sans-serif"
     fontSize: "16px"
@@ -244,7 +260,7 @@ Firm, signage-like, 600 weight.
 - **Poster card:** 3:4 poster at 12px radius, neutral EP tag top-left (ink "EP" block joined to a dark number block), optional vermilion badge top-right; title below, then a muted metadata line led by the day swatch.
 - **Panel:** 16px radius, panel fill, hairline border, no shadow; lists inside divide with hairlines.
 - **Schedule line map:** the selected day is one line in its day colour: a header row "Rabu, 9 Desember · N judul", then a vertical 4px track through 16px rounded-square stations (outlined; filled with a vermilion ring when the user is watching that series), each with a 48×64 poster, title, and "Ep N · Skor X · genres". A dashed vermilion "Ep N baru" tag marks a watched series whose latest episode is newer.
-- **Continue card:** panel with the poster flush left, title, "Episode N · sisa M menit", the route line, a status line bottom left ("+N episode baru" in vermilion for favorites with new episodes, else "Ditonton … lalu" on sm+), and a small primary button "Lanjut Ep N" bottom right.
+- **Continue card:** panel with the poster flush left, title, "Episode N · sisa M menit", the route line, a status line bottom left on sm+ ("Ep N+1 sudah keluar" in vermilion when the next episode is out and unwatched, else "Ditonton … lalu"), and a small primary button bottom right: "Lanjut Ep N", or "Tonton Ep N+1" once the current episode has under 90 s left. The next episode comes from the cached anime detail (one request per card, shared with the anime page). Motion: the route line's progress fill grows from its station on mount (700 ms, expo ease-out; off under reduced motion), the one authored motion in the app.
 
 ### Inputs / Fields
 - **Search:** 44px tall, 10px radius, panel fill, strong hairline border, leading icon, vermilion caret; hover border goes faint, focus border goes vermilion (no glow). The native clear button is masked in muted.

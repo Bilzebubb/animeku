@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ImageOff } from "lucide-react";
 import { animeHref } from "../../services/api/ids";
@@ -43,6 +43,41 @@ export function Poster({
           <ImageOff size={28} aria-label="Poster tidak tersedia" />
         </div>
       )}
+    </div>
+  );
+}
+
+// Kepala halaman detail: warna poster sendiri jadi latar. `flush` = menempel ke atas <main>.
+export function PosterBackdrop({
+  src,
+  flush = true,
+  children,
+}: {
+  src: string | null;
+  flush?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={`relative isolate -mx-4 overflow-hidden px-4 pb-2 md:-mx-8 md:px-8 lg:-mx-10 lg:px-10 ${
+        flush ? "-mt-5 pt-5 md:-mt-8 md:pt-8" : "pt-6"
+      }`}
+    >
+      {src && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_35%,transparent_95%)]"
+        >
+          <img
+            src={src}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="h-full w-full scale-110 object-cover opacity-35 blur-3xl saturate-150"
+          />
+          <div className="absolute inset-0 bg-linear-to-b from-ground/30 via-ground/80 via-60% to-ground to-95%" />
+        </div>
+      )}
+      {children}
     </div>
   );
 }
