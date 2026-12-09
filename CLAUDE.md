@@ -51,7 +51,7 @@ Styling is Tailwind v4 via `@tailwindcss/vite` (no config file). Design tokens (
 
 The Rust side is the Tauri template plus the opener, http, dialog, fs and notification plugins, and on desktop only the updater and process plugins (registered in `setup`, permissions in `capabilities/desktop.json`); its only app logic is `show_notification`. Tauri config: `src-tauri/tauri.conf.json`, permissions: `src-tauri/capabilities/default.json`.
 
-App updates: `features/update/useAppUpdate.ts` checks once at startup (`UpdateBanner` in `AppLayout`) and from Settings. Desktop uses the updater plugin against `releases/latest/download/latest.json` (a missing `latest.json`, i.e. no published release yet, counts as "no update"); install downloads, installs and relaunches. Android has no updater plugin: it reads the latest release from the GitHub API, compares the tag with `APP_VERSION` and opens the `.apk` asset in the browser.
+App updates: `features/update/useAppUpdate.ts` checks once at startup (`UpdateBanner` in `AppLayout`) and from Settings. Desktop uses the updater plugin against `releases/latest/download/latest.json` (a missing `latest.json`, i.e. no published release yet, counts as "no update"); install downloads, installs and relaunches. Android has no updater plugin: it reads the latest release from the GitHub API, compares the tag with `APP_VERSION` and, if the release has an `.apk`, opens `https://wibawang.pages.dev/download/android` in the browser (the download site, so users never see GitHub).
 
 ## Conventions
 

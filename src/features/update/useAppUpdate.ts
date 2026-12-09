@@ -47,7 +47,10 @@ async function checkDesktop(): Promise<AppUpdate | null> {
   };
 }
 
-// Plugin updater tidak mendukung Android: cek rilis terbaru di GitHub dan arahkan ke file APK-nya.
+// Unduhan APK lewat situs Wibawang, supaya pengguna tidak melihat alamat GitHub; situs selalu memberi rilis terbaru.
+const APK_DOWNLOAD_URL = "https://wibawang.pages.dev/download/android";
+
+// Plugin updater tidak mendukung Android: cek rilis terbaru di GitHub, lalu buka unduhan APK-nya di browser.
 async function checkAndroid(): Promise<AppUpdate | null> {
   const response = await fetch(LATEST_RELEASE_URL, {
     headers: { Accept: "application/vnd.github+json", "User-Agent": "Wibawang" },
@@ -58,11 +61,10 @@ async function checkAndroid(): Promise<AppUpdate | null> {
     tag_name?: string;
     assets?: { name?: string; browser_download_url?: string }[];
   };
-  const apk = release.assets?.find(
-    (asset) => asset.name?.endsWith(".apk") && asset.browser_download_url?.startsWith("https://github.com/"),
-  )?.browser_download_url;
-  if (!release.tag_name || !apk || !isNewerVersion(release.tag_name, APP_VERSION)) return null;
-  return { version: release.tag_name.replace(/^v/, ""), install: () => openUrl(apk) };
+  // Rilis tanpa APK (build Android gagal) tidak ditawarkan.
+  const hasApk = release.assets?.some((asset) => asset.name?.endsWith(".apk"));
+  if (!release.tag_name || !hasApk || !isNewerVersion(release.tag_name, APP_VERSION)) return null;
+  return { version: release.tag_name.replace(/^v/, ""), install: () => openUrl(APK_DOWNLOAD_URL) };
 }
 
 // Dicek sekali saat aplikasi dibuka; Settings bisa mengecek ulang lewat refetch.
