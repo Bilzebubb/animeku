@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, ImageOff, List } from "lucide-react";
 import ErrorState from "../components/common/ErrorState";
 import { mangaHref, readHref } from "../components/manga/MangaCard";
 import { markChaptersSeen, recordRead, saveReadingPage, useLibrary } from "../features/library/store";
+import { allowPinchZoom } from "../nativeFeel";
 import { useChapter, useMangaDetail } from "../features/manga/useManga";
 
 // Satu halaman komik: tinggi minimum sampai gambarnya termuat supaya gambar malas di bawahnya tidak ikut termuat semua.
@@ -47,6 +48,9 @@ export default function ReaderPage() {
   const detail = useMangaDetail(chapter.data?.mangaId ?? null);
   const pages = useRef<HTMLDivElement>(null);
   const savedPage = useLibrary().reading.find((e) => e.chapterId === chapterId)?.page ?? 0;
+
+  // Halaman komik boleh diperbesar dua jari; halaman lain tidak.
+  useEffect(allowPinchZoom, []);
 
   // Pindah chapter: mulai dari atas, atau dari halaman terakhir yang dilihat kalau chapter ini belum selesai.
   // Gambar di atasnya yang belum termuat bisa berubah tinggi; scroll anchoring browser menjaga posisinya.

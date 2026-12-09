@@ -5,7 +5,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import { refreshSources } from "./services/api/sources";
+import { installNativeFeel } from "./nativeFeel";
 import "./index.css";
+
+installNativeFeel();
 
 const queryClient = new QueryClient();
 
