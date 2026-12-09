@@ -36,6 +36,17 @@ export interface ReadingEntry {
   chapterId: string;
   chapterTitle: string;
   readAt: number;
+  // Halaman (gambar ke-n, dari 0) teratas di layar saat terakhir membaca chapter ini.
+  page: number;
+}
+
+export interface MangaFavoriteEntry {
+  mangaId: string;
+  title: string;
+  posterUrl: string | null;
+  addedAt: number;
+  // Jumlah chapter saat terakhir dilihat; di atas angka ini dihitung "baru". null = belum diketahui.
+  seenChapterCount: number | null;
 }
 
 export interface Library {
@@ -53,6 +64,7 @@ export interface Library {
   reading: ReadingEntry[];
   // Semua chapter yang pernah dibuka, untuk penanda di daftar chapter.
   readChapterIds: string[];
+  mangaFavorites: MangaFavoriteEntry[];
 }
 
 const STORAGE_KEY = "animeku:library";
@@ -65,6 +77,7 @@ const EMPTY: Library = {
   preferredQuality: null,
   reading: [],
   readChapterIds: [],
+  mangaFavorites: [],
 };
 
 const isString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
@@ -127,8 +140,18 @@ export function parseLibrary(raw: unknown): Library | null {
       chapterId: e.chapterId as string,
       chapterTitle: isString(e.chapterTitle) ? e.chapterTitle : (e.chapterId as string),
       readAt: e.readAt as number,
+      page: countOf(e.page) ?? 0,
     }));
   const readChapterIds = (Array.isArray(data.readChapterIds) ? data.readChapterIds : []).filter(isString);
+  const mangaFavorites = list(data.mangaFavorites)
+    .filter((e) => isString(e?.mangaId) && isString(e.title) && isTime(e.addedAt))
+    .map((e) => ({
+      mangaId: e.mangaId as string,
+      title: e.title as string,
+      posterUrl: posterOf(e.posterUrl),
+      addedAt: e.addedAt as number,
+      seenChapterCount: countOf(e.seenChapterCount),
+    }));
 
   return {
     version: 1,
@@ -139,6 +162,7 @@ export function parseLibrary(raw: unknown): Library | null {
     preferredQuality,
     reading,
     readChapterIds: [...new Set(readChapterIds)],
+    mangaFavorites,
   };
 }
 
@@ -196,6 +220,7 @@ export function mergeLibrary(current: Library, incoming: Library): Library {
     ),
     reading: newest([...current.reading, ...incoming.reading], (e) => e.mangaId, (e) => e.readAt),
     readChapterIds: [...new Set([...current.readChapterIds, ...incoming.readChapterIds])],
+    mangaFavorites: newest([...current.mangaFavorites, ...incoming.mangaFavorites], (e) => e.mangaId, (e) => e.addedAt),
   };
 }
 
@@ -216,14 +241,56 @@ export function recordWatch(entry: Omit<HistoryEntry, "watchedAt">) {
   });
 }
 
-// Dicatat saat halaman baca chapter dibuka.
-export function recordRead(entry: Omit<ReadingEntry, "readAt">) {
+// Dicatat saat halaman baca chapter dibuka; posisi halaman dipertahankan kalau chapternya sama.
+export function recordRead(entry: Omit<ReadingEntry, "readAt" | "page">) {
+  const previous = library.reading.find((e) => e.mangaId === entry.mangaId);
+  const page = previous?.chapterId === entry.chapterId ? previous.page : 0;
   save({
     ...library,
-    reading: [{ ...entry, readAt: Date.now() }, ...library.reading.filter((e) => e.mangaId !== entry.mangaId)],
+    reading: [{ ...entry, readAt: Date.now(), page }, ...library.reading.filter((e) => e.mangaId !== entry.mangaId)],
     readChapterIds: library.readChapterIds.includes(entry.chapterId)
       ? library.readChapterIds
       : [...library.readChapterIds, entry.chapterId],
+  });
+}
+
+// Posisi baca hanya untuk chapter terakhir tiap manga (disimpan di entri reading-nya).
+export function saveReadingPage(chapterId: string, page: number) {
+  const entry = library.reading.find((e) => e.chapterId === chapterId);
+  if (!entry || entry.page === page) return;
+  save({ ...library, reading: library.reading.map((e) => (e === entry ? { ...e, page } : e)) });
+}
+
+// Tandai chapter sudah/belum dibaca secara manual (menu tahan chapter di halaman manga).
+export function setChaptersRead(chapterIds: string[], read: boolean) {
+  const ids = new Set(chapterIds);
+  save({
+    ...library,
+    readChapterIds: read
+      ? [...new Set([...library.readChapterIds, ...chapterIds])]
+      : library.readChapterIds.filter((id) => !ids.has(id)),
+  });
+}
+
+export function toggleMangaFavorite(entry: Omit<MangaFavoriteEntry, "addedAt">) {
+  const exists = library.mangaFavorites.some((e) => e.mangaId === entry.mangaId);
+  save({
+    ...library,
+    mangaFavorites: exists
+      ? library.mangaFavorites.filter((e) => e.mangaId !== entry.mangaId)
+      : [{ ...entry, addedAt: Date.now() }, ...library.mangaFavorites],
+  });
+}
+
+// Tandai semua chapter manga favorit sudah dilihat (tidak menyimpan kalau tidak berubah).
+export function markChaptersSeen(mangaId: string, chapterCount: number) {
+  const favorite = library.mangaFavorites.find((e) => e.mangaId === mangaId);
+  if (!favorite || favorite.seenChapterCount === chapterCount) return;
+  save({
+    ...library,
+    mangaFavorites: library.mangaFavorites.map((e) =>
+      e.mangaId === mangaId ? { ...e, seenChapterCount: chapterCount } : e,
+    ),
   });
 }
 

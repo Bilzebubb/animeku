@@ -6,6 +6,16 @@ export function episodeNumberOf(title: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
+// Chapter manga boleh pecahan (mis. "Chapter 1105.5").
+export function chapterNumberOf(title: string): number | null {
+  const match = title.match(/chapter\s+(\d+(?:\.\d+)?)/i);
+  return match ? Number(match[1]) : null;
+}
+
+export function chapterLabel(title: string): string {
+  return title.replace(/^chapter\s+/i, "");
+}
+
 // Label pendek untuk penanda stasiun: "Episode 12.5" → "12.5", judul lain apa adanya.
 export function episodeLabel(title: string): string {
   return title.replace(/^episode\s+/i, "");

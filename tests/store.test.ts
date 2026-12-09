@@ -7,7 +7,7 @@ const memory = new Map<string, string>();
 Object.assign(globalThis, {
   localStorage: { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => memory.set(k, v) },
 });
-const { parseLibrary, mergeLibrary, setEpisodesWatched } = await import("../src/features/library/store.ts");
+const { parseLibrary, mergeLibrary, setEpisodesWatched, setChaptersRead, recordRead, saveReadingPage, exportLibrary } = await import("../src/features/library/store.ts");
 
 const favorite = (animeId: string, addedAt: number) => ({
   animeId,
@@ -109,4 +109,39 @@ test("riwayat baca manga: data lama tanpa reading tetap valid, entri rusak dibua
   );
   assert.deepEqual(merged.reading.map((e) => e.chapterId), ["nar-5", "op-2"]);
   assert.deepEqual(merged.readChapterIds.sort(), ["nar-5", "op-1", "op-2"]);
+});
+
+test("favorit manga: data lama → kosong, entri rusak dibuang, jumlah chapter tidak valid jadi null", () => {
+  assert.deepEqual(parseLibrary({ version: 1 })!.mangaFavorites, []);
+  const parsed = parseLibrary({
+    version: 1,
+    mangaFavorites: [
+      { mangaId: "op", title: "One Piece", posterUrl: null, addedAt: 1, seenChapterCount: -3 },
+      { mangaId: "rusak" },
+    ],
+  })!;
+  assert.deepEqual(parsed.mangaFavorites, [
+    { mangaId: "op", title: "One Piece", posterUrl: null, addedAt: 1, seenChapterCount: null },
+  ]);
+});
+
+test("posisi halaman: dipertahankan untuk chapter yang sama, direset saat pindah chapter", () => {
+  const reading = () => JSON.parse(exportLibrary()).reading[0];
+  const entry = { mangaId: "op", title: "One Piece", posterUrl: null, chapterTitle: "Chapter 1" };
+  recordRead({ ...entry, chapterId: "op-1" });
+  saveReadingPage("op-1", 7);
+  saveReadingPage("chapter-lain", 3);
+  recordRead({ ...entry, chapterId: "op-1" });
+  assert.equal(reading().page, 7);
+  recordRead({ ...entry, chapterId: "op-2" });
+  assert.equal(reading().page, 0);
+});
+
+test("setChaptersRead menandai tanpa duplikat dan hanya menghapus yang diminta", () => {
+  setChaptersRead(["c-1", "c-2", "c-3"], true);
+  setChaptersRead(["c-3"], true);
+  setChaptersRead(["c-2"], false);
+  const ids = JSON.parse(exportLibrary()).readChapterIds;
+  assert.ok(ids.includes("c-1") && ids.includes("c-3") && !ids.includes("c-2"));
+  assert.equal(ids.filter((id: string) => id === "c-3").length, 1);
 });

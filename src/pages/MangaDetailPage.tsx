@@ -1,15 +1,13 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router";
-import { BookOpen, Check, Search } from "lucide-react";
+import { BookOpen, Heart } from "lucide-react";
 import { Poster, PosterBackdrop } from "../components/anime/AnimeCard";
+import EpisodeList from "../components/anime/EpisodeList";
+import { chapterLabel } from "../components/anime/Route";
 import ErrorState from "../components/common/ErrorState";
 import { readHref } from "../components/manga/MangaCard";
-import { useLibrary } from "../features/library/store";
+import { markChaptersSeen, toggleMangaFavorite, useLibrary } from "../features/library/store";
 import { useMangaDetail } from "../features/manga/useManga";
-import type { ChapterLink } from "../types/manga";
-
-// "Chapter 1180" -> "1180"; judul lain dibiarkan apa adanya.
-export const chapterLabel = (title: string) => title.replace(/^chapter\s+/i, "");
 
 function DetailSkeleton() {
   return (
@@ -27,59 +25,14 @@ function DetailSkeleton() {
   );
 }
 
-function ChapterList({ chapters, read, currentId }: { chapters: ChapterLink[]; read: Set<string>; currentId: string | null }) {
-  const [filter, setFilter] = useState("");
-  const needle = filter.trim().toLowerCase();
-  const shown = needle ? chapters.filter((c) => c.title.toLowerCase().includes(needle)) : chapters;
-  return (
-    <div>
-      {chapters.length > 20 && (
-        <label className="relative mb-3 block">
-          <span className="sr-only">Cari chapter</span>
-          <Search size={16} aria-hidden="true" className="absolute top-1/2 left-3 -translate-y-1/2 text-faint" />
-          <input
-            type="search"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-            placeholder="Cari nomor chapter"
-            inputMode="search"
-            className="h-10 w-full rounded-xl border border-line bg-panel pr-3 pl-9 text-[15px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
-          />
-        </label>
-      )}
-      {shown.length === 0 ? (
-        <p className="text-sm text-muted">Chapter tidak ditemukan.</p>
-      ) : (
-        <ul className="max-h-[70vh] divide-y divide-line overflow-y-auto rounded-xl border border-line bg-panel">
-          {shown.map((chapter) => {
-            const isRead = read.has(chapter.id);
-            const isCurrent = chapter.id === currentId;
-            return (
-              <li key={chapter.id}>
-                <Link
-                  to={readHref(chapter.id)}
-                  aria-current={isCurrent ? "true" : undefined}
-                  className={`flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-raised ${
-                    isRead ? "text-muted" : "text-ink"
-                  } aria-[current]:text-accent`}
-                >
-                  <span className="min-w-0 flex-1 truncate font-semibold">{chapter.title}</span>
-                  {isRead && <Check size={15} aria-label="Sudah dibaca" className="shrink-0" />}
-                  {chapter.date && <span className="shrink-0 text-sm text-faint tabular-nums">{chapter.date}</span>}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 export default function MangaDetailPage() {
   const { mangaId = "" } = useParams();
   const { data, isPending, isError, error, refetch } = useMangaDetail(mangaId);
   const library = useLibrary();
+  // Membuka halaman manga favorit = chapter barunya sudah dilihat.
+  useEffect(() => {
+    if (data) markChaptersSeen(data.id, data.chapters.length);
+  }, [data]);
 
   if (isPending) return <DetailSkeleton />;
   if (isError) return <ErrorState message={error.message} onRetry={() => refetch()} />;
@@ -94,6 +47,7 @@ export default function MangaDetailPage() {
   const read = new Set(library.readChapterIds);
   const readCount = data.chapters.filter((c) => read.has(c.id)).length;
   const meta = [data.type, data.status, data.author].filter(Boolean);
+  const isFavorite = library.mangaFavorites.some((e) => e.mangaId === data.id);
 
   return (
     <div>
@@ -140,6 +94,21 @@ export default function MangaDetailPage() {
                   Terbaru: Ch {chapterLabel(latest.title)}
                 </Link>
               )}
+              <button
+                onClick={() =>
+                  toggleMangaFavorite({
+                    mangaId: data.id,
+                    title: data.title,
+                    posterUrl: data.posterUrl,
+                    seenChapterCount: data.chapters.length,
+                  })
+                }
+                aria-pressed={isFavorite}
+                className="btn btn-secondary aria-pressed:text-accent"
+              >
+                <Heart size={17} aria-hidden="true" fill={isFavorite ? "currentColor" : "none"} />
+                {isFavorite ? "Favorit" : "Tambah ke Favorit"}
+              </button>
             </div>
           </div>
         </div>
@@ -165,7 +134,7 @@ export default function MangaDetailPage() {
             {data.chapters.length === 0 ? (
               <p className="text-sm text-muted">Belum ada chapter.</p>
             ) : (
-              <ChapterList chapters={data.chapters} read={read} currentId={resume?.chapterId ?? null} />
+              <EpisodeList type="chapter" episodes={data.chapters} watched={read} currentId={resume?.chapterId ?? null} />
             )}
           </div>
         </section>

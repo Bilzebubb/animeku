@@ -8,6 +8,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useFavoriteUpdates } from "../../features/library/useFavoriteUpdates";
+import { useMangaFavoriteUpdates } from "../../features/manga/useMangaFavoriteUpdates";
 import { APP_VERSION } from "../../features/update/useAppUpdate";
 
 export const navItems = [
@@ -19,13 +20,13 @@ export const navItems = [
   { to: "/settings", label: "Pengaturan", icon: Settings },
 ];
 
-// Jumlah anime favorit yang punya episode baru, ditempel di menu Favorit.
+// Jumlah favorit (anime dan manga) yang punya episode/chapter baru, ditempel di menu Favorit.
 export function UpdatesBadge({ className = "" }: { className?: string }) {
-  const count = useFavoriteUpdates().size;
+  const count = useFavoriteUpdates().size + useMangaFavoriteUpdates().size;
   if (count === 0) return null;
   return (
     <span
-      aria-label={`${count} anime favorit punya episode baru`}
+      aria-label={`${count} favorit punya episode atau chapter baru`}
       className={`min-w-5 rounded-md bg-accent px-1.5 text-center text-xs leading-5 font-bold text-on-accent tabular-nums ${className}`}
     >
       {count}

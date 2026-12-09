@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ChevronLeft, ChevronRight, ImageOff, List } from "lucide-react";
 import ErrorState from "../components/common/ErrorState";
 import { mangaHref, readHref } from "../components/manga/MangaCard";
-import { recordRead } from "../features/library/store";
+import { markChaptersSeen, recordRead, saveReadingPage, useLibrary } from "../features/library/store";
 import { useChapter, useMangaDetail } from "../features/manga/useManga";
 
 // Satu halaman komik: tinggi minimum sampai gambarnya termuat supaya gambar malas di bawahnya tidak ikut termuat semua.
@@ -19,7 +19,9 @@ function Page({ src, index }: { src: string; index: number }) {
           onClick={() => {
             setState("loading");
             setAttempt((n) => n + 1);
-          }} className="btn btn-sm btn-secondary">
+          }}
+          className="btn btn-sm btn-secondary"
+        >
           Coba lagi
         </button>
       </div>
@@ -43,11 +45,39 @@ export default function ReaderPage() {
   const { chapterId = "" } = useParams();
   const chapter = useChapter(chapterId);
   const detail = useMangaDetail(chapter.data?.mangaId ?? null);
+  const pages = useRef<HTMLDivElement>(null);
+  const savedPage = useLibrary().reading.find((e) => e.chapterId === chapterId)?.page ?? 0;
 
-  // Pindah chapter: mulai lagi dari atas.
+  // Pindah chapter: mulai dari atas, atau dari halaman terakhir yang dilihat kalau chapter ini belum selesai.
+  // Gambar di atasnya yang belum termuat bisa berubah tinggi; scroll anchoring browser menjaga posisinya.
+  // savedPage sengaja bukan dependensi: hanya dipakai saat chapter dibuka, bukan setiap posisi disimpan.
+  const ready = chapter.data !== undefined;
   useEffect(() => {
-    document.querySelector("main")?.scrollTo({ top: 0 });
-  }, [chapterId]);
+    const target = ready && savedPage > 0 ? pages.current?.children[savedPage] : null;
+    if (target) target.scrollIntoView({ block: "start" });
+    else document.querySelector("main")?.scrollTo({ top: 0 });
+  }, [chapterId, ready]);
+
+  // Catat halaman teratas di layar setiap berhenti menggulir; halaman terakhir = selesai, lain kali mulai dari atas.
+  useEffect(() => {
+    const main = document.querySelector("main");
+    if (!main || !chapter.data) return;
+    let timer = 0;
+    const onScroll = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const items = Array.from(pages.current?.children ?? []);
+        const top = main.getBoundingClientRect().top + 80;
+        const page = items.findIndex((item) => item.getBoundingClientRect().bottom > top);
+        if (page >= 0) saveReadingPage(chapterId, page === items.length - 1 ? 0 : page);
+      }, 800);
+    };
+    main.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      main.removeEventListener("scroll", onScroll);
+    };
+  }, [chapter.data, chapterId]);
 
   const manga = detail.data;
   const chapters = manga?.chapters ?? [];
@@ -60,6 +90,7 @@ export default function ReaderPage() {
   useEffect(() => {
     if (!manga || !chapter.data) return;
     recordRead({ mangaId: manga.id, title: manga.title, posterUrl: manga.posterUrl, chapterId, chapterTitle: title });
+    markChaptersSeen(manga.id, manga.chapters.length);
   }, [manga, chapter.data, chapterId, title]);
 
   if (chapter.isPending) {
@@ -115,7 +146,7 @@ export default function ReaderPage() {
       </header>
 
       {/* Tanpa celah antar gambar: halaman webtoon menyambung. */}
-      <div className="-mx-4 mt-5 md:mx-0" key={chapterId}>
+      <div ref={pages} className="-mx-4 mt-5 md:mx-0" key={chapterId}>
         {chapter.data.images.map((src, i) => (
           <Page key={src} src={src} index={i} />
         ))}

@@ -1,11 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowDownUp, Check } from "lucide-react";
-import { setEpisodesWatched } from "../../features/library/store";
+import { setChaptersRead, setEpisodesWatched } from "../../features/library/store";
 import type { EpisodeLink } from "../../types/anime";
-import { episodeLabel, episodeNumberOf } from "./Route";
+import { chapterLabel, chapterNumberOf, episodeLabel, episodeNumberOf } from "./Route";
 
 const RANGE_SIZE = 50;
+
+// Daftar yang sama dipakai untuk episode anime dan chapter manga.
+const KINDS = {
+  episode: {
+    unit: "episode",
+    done: "ditonton",
+    href: (id: string) => `/watch/${id}`,
+    numberOf: episodeNumberOf,
+    labelOf: episodeLabel,
+    mark: setEpisodesWatched,
+  },
+  chapter: {
+    unit: "chapter",
+    done: "dibaca",
+    href: (id: string) => `/read/${id}`,
+    numberOf: chapterNumberOf,
+    labelOf: chapterLabel,
+    mark: setChaptersRead,
+  },
+};
+type Kind = (typeof KINDS)[keyof typeof KINDS];
 
 const menuButtonClass =
   "w-full rounded-[10px] px-4 py-3 text-left text-[15px] font-medium transition-colors hover:bg-raised";
@@ -15,17 +36,19 @@ function EpisodeMenu({
   episode,
   upTo,
   isWatched,
+  kind,
   onClose,
 }: {
   episode: EpisodeLink;
   upTo: EpisodeLink[];
   isWatched: boolean;
+  kind: Kind;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => dialog.current?.showModal(), []);
   const mark = (episodes: EpisodeLink[], watched: boolean) => {
-    setEpisodesWatched(episodes.map((e) => e.id), watched);
+    kind.mark(episodes.map((e) => e.id), watched);
     dialog.current?.close();
   };
 
@@ -40,11 +63,11 @@ function EpisodeMenu({
     >
       <p className="px-4 pt-3 pb-2 text-base font-bold">{episode.title}</p>
       <button onClick={() => mark([episode], !isWatched)} className={menuButtonClass}>
-        {isWatched ? "Tandai belum ditonton" : "Tandai sudah ditonton"}
+        {isWatched ? `Tandai belum ${kind.done}` : `Tandai sudah ${kind.done}`}
       </button>
       {upTo.length > 1 && (
         <button onClick={() => mark(upTo, true)} className={menuButtonClass}>
-          Tandai sudah ditonton sampai episode ini ({upTo.length} episode)
+          Tandai sudah {kind.done} sampai {kind.unit} ini ({upTo.length} {kind.unit})
         </button>
       )}
       <button onClick={() => dialog.current?.close()} className={`${menuButtonClass} text-muted`}>
@@ -60,16 +83,20 @@ export default function EpisodeList({
   episodes,
   watched,
   currentId = null,
+  type = "episode",
 }: {
   episodes: EpisodeLink[];
   watched: Set<string>;
   currentId?: string | null;
+  type?: keyof typeof KINDS;
 }) {
+  const kind = KINDS[type];
+  const { numberOf, labelOf } = kind;
   const [newestFirst, setNewestFirst] = useState(true);
   // Sumber kadang menyelipkan episode di tempat yang salah: urutkan menurut nomor kalau semua episode bernomor.
   const sourceOrder = [...episodes].reverse();
-  const oldestFirst = episodes.every((episode) => episodeNumberOf(episode.title) !== null)
-    ? sourceOrder.sort((a, b) => episodeNumberOf(a.title)! - episodeNumberOf(b.title)!)
+  const oldestFirst = episodes.every((episode) => numberOf(episode.title) !== null)
+    ? sourceOrder.sort((a, b) => numberOf(a.title)! - numberOf(b.title)!)
     : sourceOrder;
   const ranges = Array.from({ length: Math.ceil(oldestFirst.length / RANGE_SIZE) }, (_, index) =>
     oldestFirst.slice(index * RANGE_SIZE, (index + 1) * RANGE_SIZE),
@@ -83,8 +110,8 @@ export default function EpisodeList({
   const range = ranges[rangeIndex] ?? [];
   const shown = newestFirst ? [...range].reverse() : range;
   const label = (items: EpisodeLink[], index: number) => {
-    const first = episodeNumberOf(items[0].title) ?? index * RANGE_SIZE + 1;
-    const last = episodeNumberOf(items[items.length - 1].title) ?? index * RANGE_SIZE + items.length;
+    const first = numberOf(items[0].title) ?? index * RANGE_SIZE + 1;
+    const last = numberOf(items[items.length - 1].title) ?? index * RANGE_SIZE + items.length;
     return first === last ? `${first}` : `${first}–${last}`;
   };
 
@@ -114,9 +141,9 @@ export default function EpisodeList({
           return (
             <li key={episode.id}>
               <Link
-                to={`/watch/${episode.id}`}
+                to={kind.href(episode.id)}
                 title={episode.title}
-                aria-label={`${episode.title}${isWatched ? ", sudah ditonton" : ""}`}
+                aria-label={`${episode.title}${isWatched ? `, sudah ${kind.done}` : ""}`}
                 aria-current={isCurrent ? "page" : undefined}
                 onContextMenu={(e) => {
                   e.preventDefault();
@@ -130,7 +157,7 @@ export default function EpisodeList({
                       : "border border-line bg-panel text-ink hover:border-line-strong hover:bg-raised"
                 }`}
               >
-                <span className="truncate">{episodeLabel(episode.title)}</span>
+                <span className="truncate">{labelOf(episode.title)}</span>
                 {isWatched && !isCurrent && (
                   <Check size={12} strokeWidth={3} className="absolute top-1 right-1" aria-hidden="true" />
                 )}
@@ -139,12 +166,13 @@ export default function EpisodeList({
           );
         })}
       </ul>
-      <p className="mt-3 text-[13px] text-faint">Tahan (atau klik kanan) episode untuk menandai sudah ditonton.</p>
+      <p className="mt-3 text-[13px] text-faint">Tahan (atau klik kanan) {kind.unit} untuk menandai sudah {kind.done}.</p>
       {menuFor && (
         <EpisodeMenu
           episode={menuFor}
           upTo={oldestFirst.slice(0, oldestFirst.indexOf(menuFor) + 1)}
           isWatched={watched.has(menuFor.id)}
+          kind={kind}
           onClose={() => setMenuFor(null)}
         />
       )}
