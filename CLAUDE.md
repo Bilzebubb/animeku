@@ -23,6 +23,8 @@ The display name is `Wibawang` (formerly WiBilzebub) (`productName`, window titl
 - Tailwind's dev server can miss classes from a newly created file (styles missing in `tauri dev` but present in `npm run build`); restart `tauri dev`.
 - Inspecting the running app: start it with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`, then use the Chrome DevTools Protocol at `http://127.0.0.1:9222/json/list` (navigate, evaluate, screenshot; embedded players show up as their own `iframe` targets).
 
+- Download site: `site/` is a Cloudflare Pages project (`wibawang`, https://wibawang.pages.dev), deployed by hand with `npx wrangler pages deploy public --project-name wibawang --branch main` from `site/` (wrangler is logged in on the owner's machine). `site/functions/download/[platform].js` streams the latest release asset from GitHub so visitors never see the GitHub URL (the owner wants the repo hidden from visitors; keep GitHub links off the page); the version comes from the updater's `latest.json` (not the rate-limited API) and the file names in `site/lib/release.js` must match the release workflow's. Screenshots in `site/public/assets` are from the phone (CDP `Page.captureScreenshot` needs `Page.enable` and a repaint on Android WebView).
+
 ## Architecture
 
 Data flows in layers; keep new endpoints on the same path:

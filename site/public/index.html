@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Wibawang: nonton anime dan baca komik, tanpa iklan</title>
+    <meta name="description" content="Aplikasi gratis untuk nonton anime subtitle Indonesia dan baca komik di Android, Windows, macOS, dan Linux. Tanpa akun, tanpa iklan." />
+    <meta name="theme-color" content="#0d1117" />
+    <meta property="og:title" content="Wibawang" />
+    <meta property="og:description" content="Nonton anime sub Indo dan baca komik. Gratis, tanpa akun, tanpa iklan." />
+    <meta property="og:image" content="/assets/icon.png" />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preload" href="/assets/barlow-800-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(/assets/barlow-400-latin.woff2) format("woff2"); }
+      @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(/assets/barlow-600-latin.woff2) format("woff2"); }
+      @font-face { font-family: Barlow; font-weight: 800; font-display: swap; src: url(/assets/barlow-800-latin.woff2) format("woff2"); }
+      :root {
+        --ground: #0d1117; --rail: #090c11; --panel: #151b25; --raised: #1c2430;
+        --line: #222b38; --ink: #e6edf3; --muted: #9aa7b6; --faint: #6b7787;
+        --accent: #ff5a36; --accent-hover: #ff7656; --on-accent: #0d1117;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0; background: var(--ground); color: var(--ink);
+        font: 400 16px/1.6 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+      header { padding: calc(16px + env(safe-area-inset-top)) 0 0; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; }
+      .brand img { width: 36px; height: 36px; border-radius: 9px; }
+
+      .hero { display: grid; gap: 40px; align-items: center; padding: 48px 0 56px; }
+      h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.04; letter-spacing: -0.02em; margin: 0; font-weight: 800; }
+      h1 em { font-style: normal; color: var(--accent); }
+      .lead { color: var(--muted); font-size: 19px; margin: 18px 0 28px; max-width: 34em; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 12px;
+        font: 600 17px Barlow, sans-serif; text-decoration: none; border: 1px solid var(--line); background: var(--panel);
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+      .btn:hover { border-color: #2f3a4a; background: var(--raised); }
+      .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+      .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+      .btn svg { width: 20px; height: 20px; flex: none; }
+      .meta { color: var(--faint); font-size: 14px; margin-top: 12px; }
+      .meta a { color: var(--muted); }
+
+      .shots { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+      .shots img {
+        width: 220px; flex: none; aspect-ratio: 1080 / 2436; object-fit: cover;
+        border-radius: 22px; border: 1px solid var(--line); background: var(--panel); scroll-snap-align: start;
+      }
+
+      section { padding: 44px 0; border-top: 1px solid var(--line); }
+      h2 { font-size: 28px; line-height: 1.15; margin: 0 0 22px; font-weight: 800; letter-spacing: -0.01em; }
+      .features { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+      .feature { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+      .feature b { display: block; font-size: 17px; margin-bottom: 4px; }
+      .feature span { color: var(--muted); font-size: 15px; }
+
+      .platforms { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+      .platform { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+      .platform.current { border-color: var(--accent); }
+      .platform h3 { margin: 0; font-size: 19px; }
+      .platform p { margin: 0; color: var(--muted); font-size: 14px; }
+      .platform .btn { justify-content: center; padding: 11px 16px; font-size: 16px; }
+
+      details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; margin-bottom: 10px; }
+      summary { cursor: pointer; padding: 15px 0; font-weight: 600; font-size: 17px; }
+      details ol, details ul { margin: 0 0 16px; padding-left: 20px; color: var(--muted); }
+      details li { margin: 4px 0; }
+      details b { color: var(--ink); }
+      code { background: var(--rail); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 14px; color: var(--ink); word-break: break-all; }
+
+      .support { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+      .support p { margin: 6px 0 0; color: var(--muted); }
+      footer { padding: 28px 0 calc(28px + env(safe-area-inset-bottom)); color: var(--faint); font-size: 14px; border-top: 1px solid var(--line); }
+      .notice { background: var(--raised); border-radius: 12px; padding: 12px 14px; color: var(--muted); font-size: 15px; margin-top: 14px; }
+      [hidden] { display: none !important; }
+
+      @media (min-width: 860px) {
+        .hero { grid-template-columns: 1.1fr 1fr; }
+        .shots { overflow: visible; justify-content: flex-end; }
+        .shots img { width: 31%; }
+        .shots img:nth-child(2) { transform: translateY(-24px); }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="36" height="36" />Wibawang</a>
+    </header>
+
+    <main class="wrap">
+      <div class="hero">
+        <div>
+          <h1>Nonton anime dan baca komik, <em>tanpa iklan.</em></h1>
+          <p class="lead">
+            Anime subtitle Indonesia, manga, manhwa, dan manhua dalam satu aplikasi. Gratis, tanpa akun, dan semua
+            riwayat serta favoritmu tersimpan di perangkatmu sendiri.
+          </p>
+          <a id="main-download" class="btn btn-primary" href="#unduh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+            <span id="main-label">Unduh Wibawang</span>
+          </a>
+          <p class="meta"><span id="version">Versi terbaru</span> · gratis · <a href="#unduh">platform lain</a></p>
+          <p id="ios-notice" class="notice" hidden>Wibawang belum tersedia untuk iPhone dan iPad. Bisa dipakai di Android, Windows, macOS, dan Linux.</p>
+        </div>
+        <div class="shots" aria-label="Tampilan aplikasi">
+          <img src="/assets/shot-anime.jpg" alt="Halaman Anime: pencarian dan Top 10 anime baru" loading="eager" />
+          <img src="/assets/shot-jadwal.jpg" alt="Jadwal rilis anime per hari" loading="lazy" />
+          <img src="/assets/shot-komik.jpg" alt="Halaman Komik dengan lanjut baca" loading="lazy" />
+        </div>
+      </div>
+
+      <section aria-labelledby="fitur">
+        <h2 id="fitur">Kenapa Wibawang</h2>
+        <div class="features">
+          <div class="feature"><b>Tanpa iklan</b><span>Pemutar dibuka di dalam aplikasi, tanpa pop-up dan tab nyasar.</span></div>
+          <div class="feature"><b>Anime dan komik</b><span>Sub Indo, plus manga, manhwa, dan manhua dari satu tempat.</span></div>
+          <div class="feature"><b>Kabar episode baru</b><span>Notifikasi saat anime atau komik favoritmu rilis episode atau chapter baru.</span></div>
+          <div class="feature"><b>Lanjut dari terakhir</b><span>Ingat posisi menonton dan halaman baca terakhirmu.</span></div>
+          <div class="feature"><b>Jadwal rilis</b><span>Lihat anime apa saja yang tayang hari ini dan sepekan ke depan.</span></div>
+          <div class="feature"><b>Tanpa akun</b><span>Data cuma di perangkatmu. Pindah HP? Tinggal ekspor dan impor backup.</span></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="unduh">
+        <h2 id="unduh">Unduh</h2>
+        <div class="platforms">
+          <div class="platform" data-os="android">
+            <h3>Android</h3>
+            <p>Android 7.0 ke atas.</p>
+            <a class="btn btn-primary" href="/download/android">Unduh APK</a>
+          </div>
+          <div class="platform" data-os="windows">
+            <h3>Windows</h3>
+            <p>Windows 10 dan 11, 64-bit.</p>
+            <a class="btn btn-primary" href="/download/windows">Unduh installer</a>
+          </div>
+          <div class="platform" data-os="mac">
+            <h3>macOS</h3>
+            <p>Pilih sesuai chip Mac-mu (menu Apple → Tentang Mac Ini).</p>
+            <a class="btn btn-primary" href="/download/mac-arm">Apple M1/M2/M3/M4</a>
+            <a class="btn" href="/download/mac-intel">Intel</a>
+          </div>
+          <div class="platform" data-os="linux">
+            <h3>Linux</h3>
+            <p>64-bit, setara Ubuntu 22.04 atau lebih baru.</p>
+            <a class="btn btn-primary" href="/download/deb">Ubuntu/Debian (.deb)</a>
+            <a class="btn" href="/download/rpm">Fedora/openSUSE (.rpm)</a>
+            <a class="btn" href="/download/appimage">Distro lain (AppImage)</a>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="pasang">
+        <h2 id="pasang">Cara memasang</h2>
+        <details data-os="android">
+          <summary>Android</summary>
+          <ol>
+            <li>Unduh file APK lewat browser di HP.</li>
+            <li>Buka filenya. Kalau diminta, izinkan browser atau pengelola file untuk <b>menginstal aplikasi tidak dikenal</b>.</li>
+            <li>Ketuk <b>Instal</b>. Kalau Play Protect memberi peringatan, pilih <b>Tetap instal</b>.</li>
+            <li>Izinkan <b>notifikasi</b> supaya dikabari saat ada episode atau chapter baru.</li>
+          </ol>
+        </details>
+        <details data-os="windows">
+          <summary>Windows</summary>
+          <ol>
+            <li>Jalankan installer yang sudah diunduh.</li>
+            <li>Kalau muncul <b>"Windows protected your PC"</b>, klik <b>More info</b> lalu <b>Run anyway</b>. Peringatan ini muncul karena aplikasinya belum punya sertifikat berbayar dari Microsoft.</li>
+            <li>Ikuti langkahnya sampai selesai.</li>
+          </ol>
+        </details>
+        <details data-os="mac">
+          <summary>macOS</summary>
+          <ol>
+            <li>Buka file <code>.dmg</code>, lalu seret <b>Wibawang</b> ke folder <b>Applications</b>.</li>
+            <li>Karena belum ditandatangani Apple, macOS akan menolak membukanya. Buka <b>Terminal</b> dan jalankan <code>xattr -cr /Applications/Wibawang.app</code></li>
+            <li>Setelah itu Wibawang bisa dibuka seperti biasa.</li>
+          </ol>
+        </details>
+        <details data-os="linux">
+          <summary>Linux</summary>
+          <ul>
+            <li><b>.deb</b>: <code>sudo apt install ./Wibawang_*_amd64.deb</code></li>
+            <li><b>.rpm</b>: <code>sudo dnf install ./Wibawang-*.x86_64.rpm</code></li>
+            <li><b>AppImage</b>: <code>chmod +x Wibawang_*.AppImage</code> lalu jalankan. Kalau tidak terbuka, pasang paket <code>libfuse2</code>.</li>
+          </ul>
+        </details>
+        <p class="meta">Setelah terpasang, Wibawang memberi tahu sendiri kalau ada versi baru.</p>
+      </section>
+
+      <section aria-labelledby="dukung">
+        <div class="support">
+          <div>
+            <h2 id="dukung" style="margin: 0">Dukung Wibawang</h2>
+            <p>Gratis dan tanpa iklan. Kalau terbantu, traktir lewat Saweria (QRIS, GoPay, OVO, DANA).</p>
+          </div>
+          <a class="btn btn-primary" href="https://saweria.co/Bilzebub" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" /></svg>
+            Traktir di Saweria
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        Wibawang tidak menyimpan video atau gambar apa pun. Semua konten diambil dari situs pihak ketiga dan tetap milik pemiliknya.
+      </div>
+    </footer>
+
+    <script>
+      // Tonjolkan unduhan untuk perangkat pengunjung.
+      const ua = navigator.userAgent;
+      const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      const os = ios ? "ios" : /Android/i.test(ua) ? "android" : /Windows/.test(ua) ? "windows" : /Macintosh/.test(ua) ? "mac" : /Linux/.test(ua) ? "linux" : null;
+      const primary = { android: ["/download/android", "Unduh untuk Android"], windows: ["/download/windows", "Unduh untuk Windows"] };
+      if (primary[os]) {
+        document.getElementById("main-download").href = primary[os][0];
+        document.getElementById("main-label").textContent = primary[os][1];
+      } else if (os === "mac" || os === "linux") {
+        document.getElementById("main-label").textContent = os === "mac" ? "Unduh untuk macOS" : "Unduh untuk Linux";
+      }
+      if (ios) document.getElementById("ios-notice").hidden = false;
+      document.querySelectorAll(`[data-os="${os}"]`).forEach((el) => {
+        el.classList.add("current");
+        if (el.tagName === "DETAILS") el.open = true;
+      });
+      fetch("/api/latest")
+        .then((r) => r.json())
+        .then((d) => { if (d.version) document.getElementById("version").textContent = `Versi ${d.version}`; })
+        .catch(() => {});
+    </script>
+  </body>
+</html>
