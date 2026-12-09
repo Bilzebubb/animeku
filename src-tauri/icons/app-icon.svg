@@ -1,77 +1,64 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Sumber ikon WiBilzebub: kiri malaikat, kanan iblis. Ubah file ini lalu jalankan `npx tauri icon src-tauri/icons/app-icon.svg`. -->
+  <!-- Sumber ikon Wibawang: bawang merah bergaya anime yang "bau" (wibu bau bawang). Ubah file ini lalu jalankan `npx tauri icon src-tauri/icons/app-icon.svg`. -->
   <defs>
     <clipPath id="tile"><rect width="1024" height="1024" rx="224" /></clipPath>
-    <clipPath id="left"><rect width="512" height="1024" /></clipPath>
-    <clipPath id="right"><rect x="512" width="512" height="1024" /></clipPath>
-    <radialGradient id="heaven" cx="0.3" cy="0.25" r="0.9">
-      <stop offset="0" stop-color="#fffaf0" />
-      <stop offset="1" stop-color="#e9dcc2" />
+    <radialGradient id="bg" cx="0.3" cy="0.2" r="1">
+      <stop offset="0" stop-color="#ff7a52" />
+      <stop offset="1" stop-color="#d93a1a" />
     </radialGradient>
-    <radialGradient id="hell" cx="0.75" cy="0.8" r="0.9">
-      <stop offset="0" stop-color="#b3202f" />
-      <stop offset="1" stop-color="#4a0710" />
+    <radialGradient id="skin" cx="0.35" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#e889c4" />
+      <stop offset="0.6" stop-color="#b8428e" />
+      <stop offset="1" stop-color="#7d2163" />
     </radialGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffe58a" />
-      <stop offset="1" stop-color="#e0a326" />
-    </linearGradient>
-    <linearGradient id="horn" x1="0" y1="1" x2="0.4" y2="0">
-      <stop offset="0" stop-color="#2a0a10" />
-      <stop offset="1" stop-color="#5c1a24" />
+    <linearGradient id="leaf" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#3f9a3a" />
+      <stop offset="1" stop-color="#8fdc5c" />
     </linearGradient>
   </defs>
 
   <g clip-path="url(#tile)">
-    <rect width="512" height="1024" fill="url(#heaven)" />
-    <rect x="512" width="512" height="1024" fill="url(#hell)" />
+    <rect width="1024" height="1024" fill="url(#bg)" />
 
-    <!-- Sayap bulu (kiri) -->
-    <g fill="#ffffff" stroke="#cdb991" stroke-width="10" stroke-linejoin="round">
-      <path d="M300 470 C210 390 120 380 70 420 C130 440 180 480 230 540 Z" />
-      <path d="M300 540 C200 480 110 490 60 540 C130 550 190 590 250 640 Z" />
-      <path d="M310 620 C220 590 140 610 100 660 C170 660 230 690 280 730 Z" />
+    <!-- Aroma "bau" -->
+    <g fill="none" stroke="#fff3d6" stroke-width="26" stroke-linecap="round" opacity="0.85">
+      <path d="M170 520 C130 470 210 430 170 380 C130 330 210 290 170 240" />
+      <path d="M854 520 C894 470 814 430 854 380 C894 330 814 290 854 240" />
+      <path d="M250 330 C225 300 275 275 250 245" />
+      <path d="M774 330 C799 300 749 275 774 245" />
     </g>
 
-    <!-- Sayap kelelawar (kanan) -->
-    <path d="M724 470 C800 380 900 350 975 380 C960 440 960 500 985 560
-             C945 540 905 560 890 600 C860 570 820 580 805 625 C785 600 755 600 735 620 Z"
-          fill="#1c0509" stroke="#000" stroke-width="6" stroke-linejoin="round" />
-    <path d="M735 500 L955 400 M760 580 L900 470 M800 610 L870 520" stroke="#3d0d16" stroke-width="10" stroke-linecap="round" />
+    <!-- Tunas daun -->
+    <path d="M500 300 C470 220 420 160 350 130 C410 200 440 250 460 320 Z" fill="url(#leaf)" stroke="#1f3d1c" stroke-width="12" stroke-linejoin="round" />
+    <path d="M520 310 C530 210 570 140 640 100 C610 180 590 240 560 320 Z" fill="url(#leaf)" stroke="#1f3d1c" stroke-width="12" stroke-linejoin="round" />
 
-    <!-- Kepala: kiri kulit cerah, kanan kulit merah -->
+    <!-- Umbi bawang -->
+    <path d="M512 300 C520 340 560 360 640 400 C760 460 800 560 780 670 C755 800 640 870 512 870
+             C384 870 269 800 244 670 C224 560 264 460 384 400 C464 360 504 340 512 300 Z"
+          fill="url(#skin)" stroke="#3b0d2c" stroke-width="16" stroke-linejoin="round" />
+    <!-- Garis kulit -->
+    <g fill="none" stroke="#fbd2ea" stroke-width="10" stroke-linecap="round" opacity="0.55">
+      <path d="M430 420 C350 500 330 640 380 800" />
+      <path d="M594 420 C674 500 694 640 644 800" />
+    </g>
+    <!-- Akar -->
+    <g stroke="#f3e2c0" stroke-width="10" stroke-linecap="round">
+      <path d="M490 868 L470 910" /><path d="M512 870 L512 918" /><path d="M534 868 L556 910" />
+    </g>
+
+    <!-- Mata anime -->
     <g>
-      <circle cx="512" cy="590" r="235" fill="#ffe1cc" clip-path="url(#left)" />
-      <circle cx="512" cy="590" r="235" fill="#d9485a" clip-path="url(#right)" />
-      <circle cx="512" cy="590" r="235" fill="none" stroke="#2b1418" stroke-width="14" />
+      <ellipse cx="422" cy="620" rx="46" ry="62" fill="#1a0614" />
+      <ellipse cx="602" cy="620" rx="46" ry="62" fill="#1a0614" />
+      <circle cx="406" cy="596" r="18" fill="#ffffff" />
+      <circle cx="586" cy="596" r="18" fill="#ffffff" />
+      <circle cx="438" cy="650" r="8" fill="#ffffff" />
+      <circle cx="618" cy="650" r="8" fill="#ffffff" />
     </g>
-
-    <!-- Rambut: kiri pirang, kanan hitam -->
-    <path d="M285 560 C280 420 380 345 512 345 L512 440 C440 430 380 470 350 540 Z" fill="#f6d27a" stroke="#2b1418" stroke-width="12" stroke-linejoin="round" />
-    <path d="M739 560 C744 420 644 345 512 345 L512 440 C584 430 644 470 674 540 Z" fill="#1d070b" stroke="#2b1418" stroke-width="12" stroke-linejoin="round" />
-
-    <!-- Lingkaran cahaya (kiri) -->
-    <g clip-path="url(#left)">
-      <ellipse cx="512" cy="300" rx="200" ry="52" fill="none" stroke="url(#gold)" stroke-width="34" />
-    </g>
-
-    <!-- Tanduk (kanan) -->
-    <path d="M640 400 C700 360 730 280 700 180 C770 250 790 360 700 450 Z" fill="url(#horn)" stroke="#000" stroke-width="10" stroke-linejoin="round" />
-
-    <!-- Mata: kiri tersenyum, kanan menyala -->
-    <path d="M395 600 Q432 560 469 600" fill="none" stroke="#2b1418" stroke-width="18" stroke-linecap="round" />
-    <path d="M552 610 Q596 565 650 590 Q606 635 552 610 Z" fill="#ffd23f" stroke="#2b1418" stroke-width="8" stroke-linejoin="round" />
-    <ellipse cx="602" cy="598" rx="8" ry="20" fill="#1a0507" />
-    <path d="M548 560 L655 535" stroke="#2b1418" stroke-width="16" stroke-linecap="round" />
-
-    <!-- Pipi merona (kiri) -->
-    <ellipse cx="405" cy="665" rx="34" ry="18" fill="#f4a3a3" opacity="0.8" />
-
-    <!-- Mulut + taring (kanan) -->
-    <path d="M440 712 Q512 760 590 705" fill="none" stroke="#2b1418" stroke-width="14" stroke-linecap="round" />
-    <path d="M556 726 L576 714 L572 752 Z" fill="#ffffff" stroke="#2b1418" stroke-width="6" stroke-linejoin="round" />
-
-    <!-- Garis pembelah -->
-    <line x1="512" y1="0" x2="512" y2="1024" stroke="#2b1418" stroke-width="6" opacity="0.35" />
+    <!-- Pipi merona -->
+    <ellipse cx="350" cy="700" rx="40" ry="20" fill="#ff8fb0" opacity="0.8" />
+    <ellipse cx="674" cy="700" rx="40" ry="20" fill="#ff8fb0" opacity="0.8" />
+    <!-- Mulut -->
+    <path d="M490 712 Q512 738 534 712" fill="none" stroke="#1a0614" stroke-width="12" stroke-linecap="round" />
   </g>
 </svg>

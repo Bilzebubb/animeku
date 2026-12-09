@@ -40,7 +40,7 @@ export default function UpdateBanner() {
 
   return (
     <div role="status" className="flex flex-wrap items-center gap-3 border-b border-accent/30 bg-accent-soft px-4 py-2 text-sm font-medium md:px-8 lg:px-10">
-      <span className="flex-1">WiBilzebub {update.version} sudah tersedia.</span>
+      <span className="flex-1">Wibawang {update.version} sudah tersedia.</span>
       <InstallUpdateButton update={update} />
       <button
         onClick={() => setHidden(true)}

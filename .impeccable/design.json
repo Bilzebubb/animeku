@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-09T00:00:00Z",
-  "title": "Design System: WiBilzebub",
+  "title": "Design System: Wibawang",
   "extensions": {
     "colorMeta": {
       "vermilion": { "role": "primary", "displayName": "Main-Line Vermilion", "canonical": "#ff5a36", "tonalRamp": ["#3a0f06", "#62190b", "#8f2611", "#c03619", "#ff5a36", "#ff8566", "#ffb29d", "#ffe1d8"] },

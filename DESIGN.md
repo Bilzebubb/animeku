@@ -1,5 +1,5 @@
 ---
-name: WiBilzebub
+name: Wibawang
 description: Anime streaming app drawn as a night railway board; a series is a train line, episodes are numbered stations.
 colors:
   vermilion: "#ff5a36"
@@ -152,7 +152,7 @@ components:
     height: "44px"
 ---
 
-# Design System: WiBilzebub
+# Design System: Wibawang
 
 ## Overview
 

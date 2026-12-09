@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "WiBilzebub",
+  "productName": "Wibawang",
   "version": "../package.json",
   "identifier": "com.stella.animeku-desktop",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "WiBilzebub",
+        "title": "Wibawang",
         "width": 1100,
         "height": 700,
         "center": true,
@@ -34,7 +34,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "createUpdaterArtifacts": true
+    "createUpdaterArtifacts": true,
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    }
   },
   "plugins": {
     "updater": {

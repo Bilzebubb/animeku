@@ -25,8 +25,14 @@ jobs:
           # Cari lewat daftar rilis: `gh release view <tag>` tidak menemukan draft (tag-nya belum dibuat).
           ID=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq "map(select(.tag_name == \"$TAG\"))[0].id // empty")
           if [ -z "$ID" ]; then
-            ID=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f name="WiBilzebub $TAG" -F draft=true \
+            ID=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f name="Wibawang $TAG" -F draft=true \
               -f body="Desktop memperbarui diri sendiri dari aplikasi. Android: unduh file .apk di bawah lalu pasang." --jq .id)
+          else
+            # Build ulang: judul ikut nama terbaru, file lama dibuang supaya tidak tercampur.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$ID" -f name="Wibawang $TAG" > /dev/null
+            for A in $(gh api "repos/$GITHUB_REPOSITORY/releases/$ID/assets" --jq '.[].id'); do
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$A"
+            done
           fi
           test -n "$ID"
           echo "id=$ID" >> "$GITHUB_OUTPUT"
@@ -131,5 +137,5 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           APK=$(find src-tauri/gen/android/app/build/outputs/apk/universal/release -name "*.apk" | head -1)
-          cp "$APK" "WiBilzebub_${TAG#v}_android.apk"
-          gh release upload "$TAG" "WiBilzebub_${TAG#v}_android.apk" --repo "$GITHUB_REPOSITORY" --clobber
+          cp "$APK" "Wibawang_${TAG#v}_android.apk"
+          gh release upload "$TAG" "Wibawang_${TAG#v}_android.apk" --repo "$GITHUB_REPOSITORY" --clobber

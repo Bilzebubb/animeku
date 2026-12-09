@@ -56,7 +56,7 @@ export default function Sidebar() {
     <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-rail px-3 pt-5 pb-4 md:flex">
       <Link to="/" className="mb-7 flex items-center gap-2.5 rounded-lg px-2 text-xl font-extrabold tracking-tight">
         <BrandMark />
-        WiBilzebub
+        Wibawang
       </Link>
 
       <nav aria-label="Navigasi utama" className="flex flex-col gap-0.5">

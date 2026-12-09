@@ -73,7 +73,7 @@ export default function SettingsPage() {
           Backup data
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">
-          WiBilzebub tidak memakai akun. Riwayat dan favorit hanya tersimpan di perangkat ini. Ekspor ke
+          Wibawang tidak memakai akun. Riwayat dan favorit hanya tersimpan di perangkat ini. Ekspor ke
           file untuk dipindahkan ke perangkat lain, lalu impor di sana.
         </p>
         <p className="mt-3 text-sm font-medium text-ink tabular-nums">

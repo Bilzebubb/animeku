@@ -14,11 +14,11 @@ Right now: the developer, watching anime personally, on a phone and on a laptop/
 
 ## Product Purpose
 
-An anime streaming app in the spirit of Bstation or Crunchyroll: browse, watch episodes with Indonesian subtitles inside the app, and keep track of what you've watched. Success means watching through WiBilzebub is easier and more pleasant than using the source websites.
+An anime streaming app in the spirit of Bstation or Crunchyroll: browse, watch episodes with Indonesian subtitles inside the app, and keep track of what you've watched. Success means watching through Wibawang is easier and more pleasant than using the source websites.
 
 ## Positioning
 
-WiBilzebub gathers Indonesian fansub sources into one clean, ad-free app on every device. It needs no account, keeps all user data on the device, and lets the user move that data to another device through a backup file.
+Wibawang gathers Indonesian fansub sources into one clean, ad-free app on every device. It needs no account, keeps all user data on the device, and lets the user move that data to another device through a backup file.
 
 ## Operating Context
 
@@ -38,7 +38,7 @@ WiBilzebub gathers Indonesian fansub sources into one clean, ad-free app on ever
 
 ## Brand Commitments
 
-- Name: WiBilzebub. "Animeku" survives only as the code name and in identifiers that must not change (changing them loses users' local data).
+- Name: Wibawang. "Animeku" survives only as the code name and in identifiers that must not change (changing them loses users' local data).
 - UI text is in Indonesian.
 - Visual design is deferred until all systems work; the user named the Wibuku app as the reference for it.
 

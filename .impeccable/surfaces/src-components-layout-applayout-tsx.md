@@ -5,7 +5,7 @@ primary_target: "src/components/layout/AppLayout.tsx"
 related_targets: ["src/App.tsx"]
 ---
 
-# Surface brief: seluruh shell aplikasi WiBilzebub
+# Surface brief: seluruh shell aplikasi Wibawang
 
 Scope: semua halaman di bawah AppLayout (beranda, cari, jelajah, genre, jadwal, detail anime, tonton, film, riwayat, favorit, pengaturan). Mode: Operate.
 Job: membuka aplikasi dan sampai ke episode berikutnya secepat mungkin; menjelajah katalog; melacak apa yang sudah ditonton.

@@ -50,7 +50,7 @@ async function checkDesktop(): Promise<AppUpdate | null> {
 // Plugin updater tidak mendukung Android: cek rilis terbaru di GitHub dan arahkan ke file APK-nya.
 async function checkAndroid(): Promise<AppUpdate | null> {
   const response = await fetch(LATEST_RELEASE_URL, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "WiBilzebub" },
+    headers: { Accept: "application/vnd.github+json", "User-Agent": "Wibawang" },
   });
   if (response.status === 404) return null; // belum ada rilis
   if (!response.ok) throw new Error(`GitHub mengembalikan error (${response.status}).`);

@@ -1,8 +1,8 @@
-# WiBilzebub
+# Wibawang
 
 Aplikasi nonton anime subtitle Indonesia untuk Windows, macOS, Linux, dan Android. Tanpa akun, tanpa iklan, dan semua datamu (riwayat, favorit, episode yang sudah ditonton) tersimpan di perangkatmu sendiri.
 
-WiBilzebub tidak menyimpan video apa pun. Aplikasi ini mengambil daftar anime dan pemutar video dari situs fansub Indonesia, lalu menampilkannya dengan tampilan yang lebih rapi.
+Wibawang tidak menyimpan video apa pun. Aplikasi ini mengambil daftar anime dan pemutar video dari situs fansub Indonesia, lalu menampilkannya dengan tampilan yang lebih rapi.
 
 ## Unduh
 
@@ -10,13 +10,13 @@ Semua file ada di halaman **[Rilis terbaru](https://github.com/FebrielMD/animeku
 
 | Perangkat | File yang diunduh |
 |---|---|
-| Windows 10/11 | `WiBilzebub_…_x64-setup.exe` |
-| macOS (Apple M1/M2/M3/M4) | `WiBilzebub_…_aarch64.dmg` |
-| macOS (Intel) | `WiBilzebub_…_x64.dmg` |
-| Ubuntu, Debian, Mint, Pop!_OS | `WiBilzebub_…_amd64.deb` |
-| Fedora, openSUSE | `WiBilzebub-…x86_64.rpm` |
-| Linux lainnya (Arch, Manjaro, dll.) | `WiBilzebub_…_amd64.AppImage` |
-| Android 7.0 ke atas | `WiBilzebub_…_android.apk` |
+| Windows 10/11 | `Wibawang_…_x64-setup.exe` |
+| macOS (Apple M1/M2/M3/M4) | `Wibawang_…_aarch64.dmg` |
+| macOS (Intel) | `Wibawang_…_x64.dmg` |
+| Ubuntu, Debian, Mint, Pop!_OS | `Wibawang_…_amd64.deb` |
+| Fedora, openSUSE | `Wibawang-…x86_64.rpm` |
+| Linux lainnya (Arch, Manjaro, dll.) | `Wibawang_…_amd64.AppImage` |
+| Android 7.0 ke atas | `Wibawang_…_android.apk` |
 
 File berakhiran `.sig`, `.tar.gz`, `.msi`, dan `latest.json` dipakai untuk pembaruan otomatis, jadi tidak perlu diunduh.
 
@@ -37,21 +37,21 @@ File berakhiran `.sig`, `.tar.gz`, `.msi`, dan `latest.json` dipakai untuk pemba
 
 ### macOS
 
-1. Buka file `.dmg`, lalu seret **WiBilzebub** ke folder **Applications**.
+1. Buka file `.dmg`, lalu seret **Wibawang** ke folder **Applications**.
 2. Karena aplikasinya belum ditandatangani Apple, macOS akan menolak membukanya (biasanya dengan pesan *"rusak"* atau *"tidak dapat diverifikasi"*). Buka **Terminal**, jalankan:
    ```
-   xattr -cr /Applications/WiBilzebub.app
+   xattr -cr /Applications/Wibawang.app
    ```
-3. Setelah itu WiBilzebub bisa dibuka seperti biasa.
+3. Setelah itu Wibawang bisa dibuka seperti biasa.
 
 ### Linux
 
-- **`.deb`** (Ubuntu dan turunannya): `sudo apt install ./WiBilzebub_…_amd64.deb`
-- **`.rpm`** (Fedora/openSUSE): `sudo dnf install ./WiBilzebub-…x86_64.rpm`
+- **`.deb`** (Ubuntu dan turunannya): `sudo apt install ./Wibawang_…_amd64.deb`
+- **`.rpm`** (Fedora/openSUSE): `sudo dnf install ./Wibawang-…x86_64.rpm`
 - **`.AppImage`** (distro mana pun):
   ```
-  chmod +x WiBilzebub_…_amd64.AppImage
-  ./WiBilzebub_…_amd64.AppImage
+  chmod +x Wibawang_…_amd64.AppImage
+  ./Wibawang_…_amd64.AppImage
   ```
   Kalau tidak mau terbuka, pasang paket `libfuse2` (atau `fuse2`) dulu.
 

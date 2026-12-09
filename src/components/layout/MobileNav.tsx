@@ -17,7 +17,7 @@ export function MobileHeader() {
     <header className="flex items-center justify-between border-b border-line bg-rail px-4 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 md:hidden">
       <Link to="/" className="flex items-center gap-2 rounded-lg text-lg font-extrabold tracking-tight">
         <BrandMark />
-        WiBilzebub
+        Wibawang
       </Link>
       <NavLink
         to="/settings"
