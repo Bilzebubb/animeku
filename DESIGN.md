@@ -243,6 +243,7 @@ Firm, signage-like, 600 weight.
 ### Cards / Containers
 - **Poster card:** 3:4 poster at 12px radius, neutral EP tag top-left (ink "EP" block joined to a dark number block), optional vermilion badge top-right; title below, then a muted metadata line led by the day swatch.
 - **Panel:** 16px radius, panel fill, hairline border, no shadow; lists inside divide with hairlines.
+- **Schedule line map:** the selected day is one line in its day colour: a header row "Rabu, 9 Desember · N judul", then a vertical 4px track through 16px rounded-square stations (outlined; filled with a vermilion ring when the user is watching that series), each with a 48×64 poster, title, and "Ep N · Skor X · genres". A dashed vermilion "Ep N baru" tag marks a watched series whose latest episode is newer.
 - **Continue card:** panel with the poster flush left, title, "Episode N · sisa M menit", the route line, a status line bottom left ("+N episode baru" in vermilion for favorites with new episodes, else "Ditonton … lalu" on sm+), and a small primary button "Lanjut Ep N" bottom right.
 
 ### Inputs / Fields
