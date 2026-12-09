@@ -9,6 +9,7 @@ import ErrorState from "../components/common/ErrorState";
 import { formatDuration, formatStatus } from "../services/api/sourceText";
 import { useAnimeDetail, useRelatedAnime } from "../features/anime/useAnimeDetail";
 import { markEpisodesSeen, toggleFavorite, useLibrary } from "../features/library/store";
+import { haptic } from "../nativeFeel";
 
 function DetailSkeleton() {
   return (
@@ -128,15 +129,16 @@ function AnimeDetailContent({ animeId }: { animeId: string }) {
                 </Link>
               )}
               <button
-                onClick={() =>
+                onClick={() => {
+                  haptic();
                   toggleFavorite({
                     animeId: data.id,
                     title: data.title,
                     posterUrl: data.posterUrl,
                     seenEpisodeCount: data.episodes.length,
                     notifiedEpisodeCount: null,
-                  })
-                }
+                  });
+                }}
                 aria-pressed={isFavorite}
                 className="btn btn-secondary aria-pressed:text-accent"
               >

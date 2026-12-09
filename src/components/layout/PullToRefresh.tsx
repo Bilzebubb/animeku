@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import { haptic } from "../../nativeFeel";
 
 const THRESHOLD = 64; // jarak tarik (px) untuk menyegarkan
 const MAX = 96;
@@ -39,7 +40,10 @@ export default function PullToRefresh({ target }: { target: RefObject<HTMLElemen
       const dy = e.touches[0].clientY - startY;
       // Dua jari (zoom), geser ke samping, atau gulir ke atas: bukan tarikan.
       if (e.touches.length > 1 || (distance === 0 && (dy <= 0 || Math.abs(dx) > dy))) return reset();
-      distance = Math.min(MAX, Math.max(0, dy * 0.5));
+      const next = Math.min(MAX, Math.max(0, dy * 0.5));
+      // Getar sekali saat tarikan cukup jauh: lepas sekarang = segarkan.
+      if (distance < THRESHOLD && next >= THRESHOLD) haptic();
+      distance = next;
       setPull(distance);
     };
     const onEnd = async () => {

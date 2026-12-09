@@ -10,6 +10,7 @@ import ErrorState from "../components/common/ErrorState";
 import { useGenres } from "../features/anime/useGenres";
 import { useOploverzMovie, useOploverzStreams } from "../features/anime/useEpisode";
 import { recordWatch, toggleFavorite, useLibrary } from "../features/library/store";
+import { haptic } from "../nativeFeel";
 import { oploverzId } from "../services/api/ids";
 
 
@@ -129,15 +130,16 @@ function MovieContent({ slug }: { slug: string }) {
               </button>
             )}
             <button
-              onClick={() =>
+              onClick={() => {
+                haptic();
                 toggleFavorite({
                   animeId: id,
                   title: data.title,
                   posterUrl: data.posterUrl,
                   seenEpisodeCount: null,
                   notifiedEpisodeCount: null,
-                })
-              }
+                });
+              }}
               aria-pressed={isFavorite}
               className="btn btn-secondary aria-pressed:text-accent"
             >

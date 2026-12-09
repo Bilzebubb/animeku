@@ -9,6 +9,11 @@ export function allowPinchZoom(): () => void {
   return () => viewport?.setAttribute("content", `${BASE}, maximum-scale=1, user-scalable=no`);
 }
 
+/** Getaran singkat sebagai umpan balik sentuhan (Android); diam saja di perangkat tanpa getar. */
+export function haptic(ms = 12) {
+  navigator.vibrate?.(ms);
+}
+
 function isEditable(target: EventTarget | null) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(target.tagName));
 }

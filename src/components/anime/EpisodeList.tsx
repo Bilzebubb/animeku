@@ -4,6 +4,7 @@ import { ArrowDownUp, Check } from "lucide-react";
 import { setChaptersRead, setEpisodesWatched } from "../../features/library/store";
 import type { EpisodeLink } from "../../types/anime";
 import { chapterLabel, chapterNumberOf, episodeLabel, episodeNumberOf } from "./Route";
+import { haptic } from "../../nativeFeel";
 
 const RANGE_SIZE = 50;
 
@@ -147,6 +148,7 @@ export default function EpisodeList({
                 aria-current={isCurrent ? "page" : undefined}
                 onContextMenu={(e) => {
                   e.preventDefault();
+                  haptic();
                   setMenuFor(episode);
                 }}
                 className={`relative flex h-12 items-center justify-center rounded-[10px] px-2 text-base font-bold tabular-nums transition-colors duration-150 select-none [-webkit-touch-callout:none] ${

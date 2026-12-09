@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, ImageOff, List } from "lucide-react";
 import ErrorState from "../components/common/ErrorState";
 import { mangaHref, readHref } from "../components/manga/MangaCard";
 import { markChaptersSeen, recordRead, saveReadingPage, useLibrary } from "../features/library/store";
 import { allowPinchZoom } from "../nativeFeel";
-import { useChapter, useMangaDetail } from "../features/manga/useManga";
+import { chapterQuery, useChapter, useMangaDetail } from "../features/manga/useManga";
 
 // Satu halaman komik: tinggi minimum sampai gambarnya termuat supaya gambar malas di bawahnya tidak ikut termuat semua.
-function Page({ src, index }: { src: string; index: number }) {
+function Page({ src, index, onLoaded }: { src: string; index: number; onLoaded?: () => void }) {
   const [state, setState] = useState<"loading" | "done" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   if (state === "error") {
@@ -35,7 +36,10 @@ function Page({ src, index }: { src: string; index: number }) {
       alt={`Halaman ${index + 1}`}
       loading={index < 2 ? "eager" : "lazy"}
       referrerPolicy="no-referrer"
-      onLoad={() => setState("done")}
+      onLoad={() => {
+        setState("done");
+        onLoaded?.();
+      }}
       onError={() => setState("error")}
       className={`block w-full ${state === "loading" ? "skeleton min-h-[60vh] rounded-none" : ""}`}
     />
@@ -97,6 +101,43 @@ export default function ReaderPage() {
     markChaptersSeen(manga.id, manga.chapters.length);
   }, [manga, chapter.data, chapterId, title]);
 
+  // Dua pertiga chapter terbaca: muat data chapter berikutnya dan beberapa gambar pertamanya lebih dulu,
+  // lalu begitu sampai paling bawah langsung pindah ke sana. Baru aktif setelah gambar terakhir termuat,
+  // supaya chapter yang gambarnya belum muncul (halaman masih pendek) tidak langsung terlewati.
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const end = useRef<HTMLDivElement>(null);
+  const [lastLoaded, setLastLoaded] = useState(false);
+  useEffect(() => setLastLoaded(false), [chapterId]);
+  useEffect(() => {
+    const main = document.querySelector("main");
+    if (!main || !next) return;
+    let prefetched = false;
+    const onScroll = () => {
+      if (prefetched || main.scrollTop < (main.scrollHeight - main.clientHeight) * 0.66) return;
+      prefetched = true;
+      void queryClient.fetchQuery(chapterQuery(next.id)).then((data) => {
+        for (const src of data.images.slice(0, 3)) {
+          const image = new Image();
+          image.referrerPolicy = "no-referrer";
+          image.src = src;
+        }
+      }, () => {});
+    };
+    main.addEventListener("scroll", onScroll, { passive: true });
+    return () => main.removeEventListener("scroll", onScroll);
+  }, [next, queryClient]);
+  useEffect(() => {
+    const sentinel = end.current;
+    if (!sentinel || !next || !lastLoaded) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      // Hanya kalau pembaca memang menggulir sampai sini (chapter satu-dua halaman yang muat di layar tidak dilompati).
+      if (entry.isIntersecting && (document.querySelector("main")?.scrollTop ?? 0) > 0) navigate(readHref(next.id));
+    });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [next, lastLoaded, navigate]);
+
   if (chapter.isPending) {
     return (
       <div className="mx-auto max-w-3xl space-y-3" aria-hidden="true">
@@ -152,7 +193,12 @@ export default function ReaderPage() {
       {/* Tanpa celah antar gambar: halaman webtoon menyambung. */}
       <div ref={pages} className="-mx-4 mt-5 md:mx-0" key={chapterId}>
         {chapter.data.images.map((src, i) => (
-          <Page key={src} src={src} index={i} />
+          <Page
+            key={src}
+            src={src}
+            index={i}
+            onLoaded={i === chapter.data.images.length - 1 ? () => setLastLoaded(true) : undefined}
+          />
         ))}
       </div>
 
@@ -165,6 +211,12 @@ export default function ReaderPage() {
           manga && index === 0 && <p className="text-sm text-muted">Ini chapter terbaru.</p>
         )}
         {nav}
+        {/* Sampai sini = chapter selesai: lanjut otomatis ke chapter berikutnya. */}
+        {next && (
+          <div ref={end} className="pb-2 text-center text-sm text-muted">
+            Terus gulir untuk lanjut ke {next.title}
+          </div>
+        )}
       </footer>
     </div>
   );

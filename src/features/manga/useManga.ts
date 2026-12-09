@@ -33,10 +33,14 @@ export function useMangaDetail(mangaId: string | null) {
   return useQuery({ ...mangaDetailQuery(mangaId ?? ""), enabled: mangaId !== null });
 }
 
-export function useChapter(chapterId: string) {
-  return useQuery({
+// Dipakai bersama halaman baca dan pemuatan awal chapter berikutnya.
+export const chapterQuery = (chapterId: string) =>
+  queryOptions({
     queryKey: ["manga", "chapter", chapterId],
     queryFn: ({ signal }) => getChapter(chapterId, signal),
     staleTime: 30 * 60 * 1000,
   });
+
+export function useChapter(chapterId: string) {
+  return useQuery(chapterQuery(chapterId));
 }

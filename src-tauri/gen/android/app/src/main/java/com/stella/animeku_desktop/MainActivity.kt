@@ -1,5 +1,6 @@
 package com.stella.animeku_desktop
 
+import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -8,6 +9,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Rational
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
@@ -73,12 +75,23 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     this.webView = webView
+    // Gelap sebelum halaman tergambar: WebView putih secara bawaan.
+    webView.setBackgroundColor(Color.parseColor("#0d1117"))
     deliverPath(0)
     onBackPressedDispatcher.addCallback(this, exitFullscreenOnBack)
     // wry memasang WebChromeClient-nya setelah hook ini dan langsung menolak layar penuh video;
     // tunggu satu giliran lalu bungkus dengan klien yang mendukung layar penuh.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       webView.post { webView.webChromeClient = FullscreenChromeClient(webView.webChromeClient) }
+    }
+  }
+
+  // Video layar penuh lalu tombol Home: lanjut di jendela kecil (picture-in-picture), seperti aplikasi video lain.
+  // API PiP web tidak didukung WebView, jadi ditangani di sini untuk video mana pun yang sedang layar penuh.
+  override fun onUserLeaveHint() {
+    super.onUserLeaveHint()
+    if (fullscreenView != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      runCatching { enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build()) }
     }
   }
 

@@ -7,6 +7,7 @@ import { chapterLabel } from "../components/anime/Route";
 import ErrorState from "../components/common/ErrorState";
 import { readHref } from "../components/manga/MangaCard";
 import { markChaptersSeen, toggleMangaFavorite, useLibrary } from "../features/library/store";
+import { haptic } from "../nativeFeel";
 import { useMangaDetail } from "../features/manga/useManga";
 
 function DetailSkeleton() {
@@ -95,15 +96,16 @@ export default function MangaDetailPage() {
                 </Link>
               )}
               <button
-                onClick={() =>
+                onClick={() => {
+                  haptic();
                   toggleMangaFavorite({
                     mangaId: data.id,
                     title: data.title,
                     posterUrl: data.posterUrl,
                     seenChapterCount: data.chapters.length,
                     notifiedChapterCount: null,
-                  })
-                }
+                  });
+                }}
                 aria-pressed={isFavorite}
                 className="btn btn-secondary aria-pressed:text-accent"
               >
