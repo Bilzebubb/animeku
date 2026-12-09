@@ -1,14 +1,14 @@
 import { useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { isPermissionGranted, requestPermission } from "@tauri-apps/plugin-notification";
-import { oploverzSlug } from "../../services/api/ids";
+import { animeHref, oploverzSlug } from "../../services/api/ids";
 import { komikuBaseUrl, otakudesuBaseUrl } from "../../services/api/sources";
 import { useMangaFavoriteUpdates } from "../manga/useMangaFavoriteUpdates";
 import { isAndroid } from "../update/useAppUpdate";
 import { markChaptersNotified, markEpisodesNotified, useLibrary } from "./store";
 import { useFavoriteUpdates } from "./useFavoriteUpdates";
 
-async function notify(messages: { title: string; body: string }[]) {
+async function notify(messages: { title: string; body: string; path: string }[]) {
   // Izin baru diminta saat benar-benar ada episode baru, bukan saat aplikasi dibuka.
   const granted = (await isPermissionGranted()) || (await requestPermission()) === "granted";
   // Lewat perintah Rust sendiri (lihat show_notification di lib.rs), bukan sendNotification plugin.
@@ -72,10 +72,12 @@ export function useNewEpisodeNotifications() {
       ...pending.map(({ favorite, newCount }) => ({
         title: favorite.title,
         body: `${newCount} episode baru sudah rilis`,
+        path: animeHref(favorite.animeId),
       })),
       ...mangaPending.map(({ favorite, newCount }) => ({
         title: favorite.title,
         body: `${newCount} chapter baru sudah rilis`,
+        path: `/manga/${favorite.mangaId}`,
       })),
     ]).catch(() => {});
   }, [pendingKey]);

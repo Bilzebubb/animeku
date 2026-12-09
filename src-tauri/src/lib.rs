@@ -1,13 +1,16 @@
 // Notifikasi sistem. Windows: toast dikirim langsung, karena jalur plugin (notify-rust) membuat
 // proses keluar sendiri beberapa detik setelah toast ditutup (tauri-plugin-notification 2.8.1).
+// path: halaman yang dibuka saat toast diklik (Windows; event "open-path" ke useOpenPath di AppLayout).
 #[tauri::command]
 fn show_notification<R: tauri::Runtime>(
     app: tauri::AppHandle<R>,
     title: String,
     body: String,
+    path: Option<String>,
 ) -> Result<(), String> {
     #[cfg(windows)]
     {
+        use tauri::{Emitter, Manager};
         use tauri_winrt_notification::Toast;
         // Saat dijalankan dari target/ (dev) aplikasi belum terdaftar di Windows; pakai ID PowerShell seperti plugin.
         let dev = std::env::current_exe()
@@ -16,15 +19,29 @@ fn show_notification<R: tauri::Runtime>(
             .unwrap_or(false);
         let identifier = app.config().identifier.clone();
         let app_id = if dev { Toast::POWERSHELL_APP_ID } else { identifier.as_str() };
+        let handle = app.clone();
         Toast::new(app_id)
             .title(&title)
             .text1(&body)
+            .on_activated(move |_| {
+                if let Some(window) = handle.webview_windows().into_values().next() {
+                    let _ = window.unminimize();
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+                if let Some(path) = &path {
+                    let _ = handle.emit("open-path", path);
+                }
+                Ok(())
+            })
             .show()
             .map_err(|e| e.to_string())
     }
     #[cfg(not(windows))]
     {
         use tauri_plugin_notification::NotificationExt;
+        // shortcut: di Linux/macOS klik notifikasi belum membuka halamannya (plugin tidak memberi callback klik).
+        let _ = path;
         app.notification()
             .builder()
             .title(title)

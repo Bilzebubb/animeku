@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -45,12 +46,12 @@ class EpisodeCheckWorker(context: Context, params: WorkerParameters) : Worker(co
     val next = JSONObject()
 
     domain(sources, "otakudesu", watchlist.optString("baseUrl"))?.let { baseUrl ->
-      check(watchlist.optJSONArray("favorites"), "animeId", "seenEpisodeCount", "", "episode", previous, next) {
+      check(watchlist.optJSONArray("favorites"), "animeId", "seenEpisodeCount", "", "episode", "/anime/", previous, next) {
         episodeCount(baseUrl, it)
       }
     }
     domain(sources, "komiku", watchlist.optString("komikuBaseUrl"))?.let { baseUrl ->
-      check(watchlist.optJSONArray("mangaFavorites"), "mangaId", "seenChapterCount", "manga:", "chapter", previous, next) {
+      check(watchlist.optJSONArray("mangaFavorites"), "mangaId", "seenChapterCount", "manga:", "chapter", "/manga/", previous, next) {
         chapterCount(baseUrl, it)
       }
     }
@@ -65,6 +66,7 @@ class EpisodeCheckWorker(context: Context, params: WorkerParameters) : Worker(co
     seenKey: String,
     prefix: String,
     unit: String,
+    pagePrefix: String,
     previous: JSONObject,
     next: JSONObject,
     countOf: (String) -> Int,
@@ -90,7 +92,7 @@ class EpisodeCheckWorker(context: Context, params: WorkerParameters) : Worker(co
         known?.let { next.put(key, it) }
         continue
       }
-      if (known != null && count > known) notify(key, favorite.optString("title", id), "${count - known} $unit baru sudah rilis")
+      if (known != null && count > known) notify(key, favorite.optString("title", id), "${count - known} $unit baru sudah rilis", pagePrefix + Uri.encode(id))
       next.put(key, maxOf(count, known ?: 0))
     }
   }
@@ -129,7 +131,8 @@ class EpisodeCheckWorker(context: Context, params: WorkerParameters) : Worker(co
 
   // Izin sudah dicek di awal fungsi.
   @SuppressLint("MissingPermission")
-  private fun notify(key: String, title: String, text: String) {
+  // path: halaman yang dibuka saat notifikasi diketuk (dibaca MainActivity).
+  private fun notify(key: String, title: String, text: String, path: String) {
     val context = applicationContext
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
       ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -138,7 +141,14 @@ class EpisodeCheckWorker(context: Context, params: WorkerParameters) : Worker(co
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
       manager.createNotificationChannel(NotificationChannel(CHANNEL, "Episode dan chapter baru", NotificationManager.IMPORTANCE_DEFAULT))
     val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
-    val tap = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE)
+      ?.putExtra(MainActivity.EXTRA_PATH, path)
+    // requestCode per favorit: kalau sama, notifikasi lain ikut membuka halaman yang terakhir.
+    val tap = PendingIntent.getActivity(
+      context,
+      key.hashCode(),
+      open,
+      PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
     manager.notify(
       key.hashCode(),
       NotificationCompat.Builder(context, CHANNEL)

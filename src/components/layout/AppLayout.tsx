@@ -4,6 +4,7 @@ import Sidebar from "./Sidebar";
 import { MobileHeader, MobileNav } from "./MobileNav";
 import UpdateBanner from "../common/UpdateBanner";
 import { useNewEpisodeNotifications } from "../../features/library/useNewEpisodeNotifications";
+import { useOpenPath } from "../../features/library/useOpenPath";
 
 // Posisi gulir <main> per entri riwayat: Kembali memulihkannya, pindah ke halaman lain mulai dari atas.
 // Layout effect berjalan sebelum efek halaman, jadi halaman yang memulihkan posisinya sendiri (halaman baca) tetap menang.
@@ -48,6 +49,7 @@ function useScrollRestoration(main: RefObject<HTMLElement | null>) {
 
 export default function AppLayout() {
   useNewEpisodeNotifications();
+  useOpenPath();
   const main = useRef<HTMLElement>(null);
   useScrollRestoration(main);
   return (

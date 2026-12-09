@@ -1,5 +1,6 @@
 package com.stella.animeku_desktop
 
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -18,6 +19,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.FrameLayout
+import org.json.JSONObject
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
@@ -34,13 +36,44 @@ class MainActivity : TauriActivity() {
     override fun handleOnBackPressed() = exitFullscreen()
   }
 
+  private var webView: WebView? = null
+  // Halaman dari notifikasi yang diketuk, menunggu WebView/aplikasi web siap.
+  private var pendingPath: String? = null
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     EpisodeCheckWorker.schedule(this)
+    takePath(intent)
+  }
+
+  // launchMode singleTask: notifikasi yang diketuk saat aplikasi terbuka datang lewat sini.
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    takePath(intent)
+  }
+
+  private fun takePath(intent: Intent?) {
+    pendingPath = intent?.getStringExtra(EXTRA_PATH) ?: return
+    // Dibuang supaya rotasi/pembuatan ulang activity tidak membuka halaman itu lagi.
+    intent.removeExtra(EXTRA_PATH)
+    deliverPath(0)
+  }
+
+  // Aplikasi web baru bisa menerima setelah selesai dimuat (useOpenPath memasang window.__wibOpenPath):
+  // coba lagi tiap 300 ms, paling lama sekitar 15 detik.
+  private fun deliverPath(attempt: Int) {
+    val view = webView ?: return
+    val path = pendingPath ?: return
+    view.evaluateJavascript("window.__wibOpenPath ? window.__wibOpenPath(${JSONObject.quote(path)}) : false") { result ->
+      if (result == "true") pendingPath = null
+      else if (attempt < 50) view.postDelayed({ deliverPath(attempt + 1) }, 300)
+    }
   }
 
   override fun onWebViewCreate(webView: WebView) {
+    this.webView = webView
+    deliverPath(0)
     onBackPressedDispatcher.addCallback(this, exitFullscreenOnBack)
     // wry memasang WebChromeClient-nya setelah hook ini dan langsung menolak layar penuh video;
     // tunggu satu giliran lalu bungkus dengan klien yang mendukung layar penuh.
@@ -112,5 +145,10 @@ class MainActivity : TauriActivity() {
     override fun onReceivedTitle(view: WebView, title: String?) {
       base?.onReceivedTitle(view, title)
     }
+  }
+
+  companion object {
+    // Ekstra intent notifikasi: halaman di aplikasi, mis. /manga/<id>.
+    const val EXTRA_PATH = "path"
   }
 }
