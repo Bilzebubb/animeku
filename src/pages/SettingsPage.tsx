@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Download, RefreshCw, Upload } from "lucide-react";
+import { Download, Heart, RefreshCw, Upload } from "lucide-react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { donateUrl } from "../services/api/sources";
 import { exportBackup, importBackup } from "../features/library/backup";
 import { setPreferredQuality, useLibrary } from "../features/library/store";
 import { APP_VERSION, useAppUpdate } from "../features/update/useAppUpdate";
@@ -18,6 +20,7 @@ const buttonClass = "btn btn-secondary";
 
 export default function SettingsPage() {
   const { history, favorites, preferredQuality } = useLibrary();
+  const donate = donateUrl();
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
   const appUpdate = useAppUpdate();
@@ -154,6 +157,21 @@ export default function SettingsPage() {
             ))}
         </div>
       </section>
+
+      {donate && (
+        <section className="panel p-5 md:p-6" aria-labelledby="donate-heading">
+          <h2 id="donate-heading" className="text-lg font-bold">
+            Dukung Wibawang
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            Wibawang gratis dan tanpa iklan. Kalau terbantu, kamu bisa traktir lewat Saweria (QRIS, GoPay, OVO, DANA).
+          </p>
+          <button onClick={() => void openUrl(donate)} className="btn btn-primary mt-4">
+            <Heart size={16} aria-hidden="true" />
+            Traktir di Saweria
+          </button>
+        </section>
+      )}
       </div>
     </div>
   );
