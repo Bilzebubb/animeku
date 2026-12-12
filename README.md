@@ -6,7 +6,9 @@ Wibawang does not host any videos. It takes the anime lists and video players fr
 
 ## Download
 
-All files are on the **[latest release](https://github.com/Bilzebubb/animeku/releases/latest)** page, under *Assets*. Pick the one for your device:
+The easiest way is the website: **[wibawang.pages.dev](https://wibawang.pages.dev)**. It always offers the latest version for your device.
+
+The same files are also on the **[latest release](https://github.com/Bilzebubb/animeku/releases/latest)** page, under *Assets*. Pick the one for your device:
 
 | Device | File to download |
 |---|---|
