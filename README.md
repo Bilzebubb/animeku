@@ -1,86 +1,86 @@
 # Wibawang
 
-Aplikasi nonton anime subtitle Indonesia untuk Windows, macOS, Linux, dan Android. Tanpa akun, tanpa iklan, dan semua datamu (riwayat, favorit, episode yang sudah ditonton) tersimpan di perangkatmu sendiri.
+An app for watching anime with Indonesian subtitles on Windows, macOS, Linux, and Android. No account, no ads, and all your data (history, favorites, watched episodes) stays on your own device.
 
-Wibawang tidak menyimpan video apa pun. Aplikasi ini mengambil daftar anime dan pemutar video dari situs fansub Indonesia, lalu menampilkannya dengan tampilan yang lebih rapi.
+Wibawang does not host any videos. It takes the anime lists and video players from Indonesian fansub sites and shows them in a cleaner interface.
 
-## Unduh
+## Download
 
-Semua file ada di halaman **[Rilis terbaru](https://github.com/Bilzebubb/animeku/releases/latest)**, bagian *Assets*. Pilih sesuai perangkatmu:
+All files are on the **[latest release](https://github.com/Bilzebubb/animeku/releases/latest)** page, under *Assets*. Pick the one for your device:
 
-| Perangkat | File yang diunduh |
+| Device | File to download |
 |---|---|
 | Windows 10/11 | `Wibawang_…_x64-setup.exe` |
 | macOS (Apple M1/M2/M3/M4) | `Wibawang_…_aarch64.dmg` |
 | macOS (Intel) | `Wibawang_…_x64.dmg` |
 | Ubuntu, Debian, Mint, Pop!_OS | `Wibawang_…_amd64.deb` |
 | Fedora, openSUSE | `Wibawang-…x86_64.rpm` |
-| Linux lainnya (Arch, Manjaro, dll.) | `Wibawang_…_amd64.AppImage` |
-| Android 7.0 ke atas | `Wibawang_…_android.apk` |
+| Other Linux (Arch, Manjaro, etc.) | `Wibawang_…_amd64.AppImage` |
+| Android 7.0 or later | `Wibawang_…_android.apk` |
 
-File berakhiran `.sig`, `.tar.gz`, `.msi`, dan `latest.json` dipakai untuk pembaruan otomatis, jadi tidak perlu diunduh.
+Files ending in `.sig`, `.tar.gz`, `.msi`, and `latest.json` are used for automatic updates, so you don't need to download them.
 
-## Cara memasang
+## Installing
 
 ### Windows
 
-1. Jalankan file `…_x64-setup.exe`.
-2. Kalau muncul **"Windows protected your PC"**, klik **More info** → **Run anyway**. Peringatan ini muncul karena aplikasinya belum punya sertifikat berbayar dari Microsoft, bukan karena berbahaya.
-3. Ikuti langkah pemasangan sampai selesai.
+1. Run the `…_x64-setup.exe` file.
+2. If **"Windows protected your PC"** appears, click **More info** → **Run anyway**. This warning appears because the app does not have a paid Microsoft certificate yet, not because it is harmful.
+3. Follow the installer to the end.
 
 ### Android
 
-1. Unduh file `.apk` lewat browser di HP.
-2. Buka filenya. Kalau diminta, izinkan browser atau file manager untuk **menginstal aplikasi tidak dikenal**.
-3. Ketuk **Instal**. Kalau Play Protect memberi peringatan, pilih **Tetap instal**.
-4. Kalau diminta, izinkan **notifikasi** supaya kamu diberi tahu kalau ada episode baru dari anime favoritmu.
+1. Download the `.apk` file with your phone's browser.
+2. Open the file. If asked, allow the browser or file manager to **install unknown apps**.
+3. Tap **Install**. If Play Protect shows a warning, choose **Install anyway**.
+4. If asked, allow **notifications** so you are told when your favorite anime has a new episode.
 
 ### macOS
 
-1. Buka file `.dmg`, lalu seret **Wibawang** ke folder **Applications**.
-2. Karena aplikasinya belum ditandatangani Apple, macOS akan menolak membukanya (biasanya dengan pesan *"rusak"* atau *"tidak dapat diverifikasi"*). Buka **Terminal**, jalankan:
+1. Open the `.dmg` file and drag **Wibawang** into the **Applications** folder.
+2. Because the app is not signed by Apple, macOS will refuse to open it (usually saying it is *"damaged"* or *"cannot be verified"*). Open **Terminal** and run:
    ```
    xattr -cr /Applications/Wibawang.app
    ```
-3. Setelah itu Wibawang bisa dibuka seperti biasa.
+3. After that, Wibawang opens normally.
 
 ### Linux
 
-- **`.deb`** (Ubuntu dan turunannya): `sudo apt install ./Wibawang_…_amd64.deb`
+- **`.deb`** (Ubuntu and derivatives): `sudo apt install ./Wibawang_…_amd64.deb`
 - **`.rpm`** (Fedora/openSUSE): `sudo dnf install ./Wibawang-…x86_64.rpm`
-- **`.AppImage`** (distro mana pun):
+- **`.AppImage`** (any distro):
   ```
   chmod +x Wibawang_…_amd64.AppImage
   ./Wibawang_…_amd64.AppImage
   ```
-  Kalau tidak mau terbuka, pasang paket `libfuse2` (atau `fuse2`) dulu.
+  If it won't open, install the `libfuse2` (or `fuse2`) package first.
 
-Butuh distro 64-bit (Intel/AMD) yang cukup baru, setara Ubuntu 22.04 atau lebih baru. Linux ARM (Raspberry Pi dan sejenisnya) belum didukung.
+Requires a fairly recent 64-bit (Intel/AMD) distro, Ubuntu 22.04 or equivalent and newer. ARM Linux (Raspberry Pi and similar) is not supported yet.
 
-## Pembaruan
+## Updates
 
-- **Windows, macOS, Linux:** aplikasi mengecek versi baru setiap kali dibuka. Kalau ada, muncul tombol untuk memasangnya langsung. Bisa juga dicek manual di **Pengaturan → Cek pembaruan**.
-- **Android:** aplikasi memberi tahu kalau ada versi baru, lalu membuka unduhan APK barunya di browser. Pasang APK barunya di atas yang lama; datamu tetap ada.
+- **Windows, macOS, Linux:** the app checks for a new version every time it opens. If there is one, a button appears to install it right away. You can also check manually in **Pengaturan (Settings) → Cek pembaruan (Check for updates)**.
+- **Android:** the app tells you when a new version is out and opens the new APK download in your browser. Install the new APK over the old one; your data is kept.
 
-## Pindah perangkat
+## Moving to another device
 
-Karena tidak ada akun, data tidak ikut pindah sendiri. Untuk memindahkannya:
+Since there is no account, your data does not move by itself. To move it:
 
-1. Di perangkat lama: **Pengaturan → Ekspor backup**, lalu simpan filenya.
-2. Kirim file itu ke perangkat baru (kabel, Drive, chat, dll.).
-3. Di perangkat baru: **Pengaturan → Impor backup**. Isinya digabung dengan data yang sudah ada; tidak ada yang terhapus.
+1. On the old device: **Pengaturan (Settings) → Ekspor backup (Export backup)**, then save the file.
+2. Send that file to the new device (cable, Drive, chat, etc.).
+3. On the new device: **Pengaturan (Settings) → Impor backup (Import backup)**. Its contents are merged with the existing data; nothing is deleted.
 
-Sebaiknya ekspor backup sesekali, dan selalu sebelum menghapus aplikasi, karena menghapus aplikasi juga menghapus datanya.
+Export a backup now and then, and always before uninstalling the app, because uninstalling also deletes its data.
 
-## Kalau ada masalah
+## Troubleshooting
 
-- **Daftar anime tidak muncul:** periksa koneksi internet. Situs sumbernya kadang pindah alamat; aplikasi mengikuti alamat baru secara otomatis, jadi coba buka ulang aplikasinya beberapa saat kemudian.
-- **Video tidak jalan:** di halaman nonton, pilih server lain di panel **Server**, atau coba sumber **Cadangan**.
-- Masalah lain bisa dilaporkan di [Issues](https://github.com/Bilzebubb/animeku/issues).
+- **Anime list doesn't load:** check your internet connection. The source sites sometimes move to a new address; the app follows the new address automatically, so try reopening the app a little later.
+- **Video doesn't play:** on the watch page, pick another server in the **Server** panel, or try the **Cadangan** (backup) source.
+- Other problems can be reported in [Issues](https://github.com/Bilzebubb/animeku/issues).
 
-## Untuk pengembang
+## For developers
 
-Dibangun dengan Tauri 2, React, dan TypeScript. Logika pengambilan data diadaptasi dari [wajik-anime-api](https://github.com/wajik45/wajik-anime-api) (MIT). Perintah build, arsitektur, dan cara merilis ada di [CLAUDE.md](CLAUDE.md).
+Built with Tauri 2, React, and TypeScript. The scraping logic is adapted from [wajik-anime-api](https://github.com/wajik45/wajik-anime-api) (MIT). Build commands, architecture, and release steps are in [CLAUDE.md](CLAUDE.md).
 
 ```
 npm install
